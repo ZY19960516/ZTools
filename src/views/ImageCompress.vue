@@ -176,7 +176,7 @@ const form = reactive({
   quality: 75,
   format: '',
   outputDir: '',
-  suffix: '_compressed',
+  suffix: '_已压缩',
   stripExif: false
 })
 
