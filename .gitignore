@@ -5,6 +5,11 @@ release/
 resources/bin/*.exe
 resources/bin/*.dll
 resources/bin/*.zip
+resources/bin/*.bin
+resources/bin/*.param
+resources/bin/*.jpg
+resources/bin/*.mp4
+resources/bin/*.md
 resources/bin/tesseract/
 resources/models/*.bin
 resources/models/*.param
