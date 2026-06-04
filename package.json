@@ -1,0 +1,41 @@
+{
+  "name": "media-toolbox",
+  "version": "1.0.0",
+  "description": "私人媒体工具箱 - 截图/超分辨率/视频下载/图片压缩/去水印",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "electron:dev": "vite --mode electron",
+    "electron:build": "vite build && electron-builder",
+    "electron:build:win": "vite build && electron-builder --win"
+  },
+  "dependencies": {
+    "vue": "^3.4.21",
+    "vue-router": "^4.3.0",
+    "pinia": "^2.1.7",
+    "element-plus": "^2.6.1",
+    "@element-plus/icons-vue": "^2.3.1",
+    "sharp": "^0.33.2",
+    "tesseract.js": "^5.0.4",
+    "opencv-wasm": "^4.3.0-10"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.0.4",
+    "electron": "^28.2.1",
+    "electron-builder": "^24.13.3",
+    "vite": "^5.1.4",
+    "vite-plugin-electron": "^0.28.4",
+    "vite-plugin-electron-renderer": "^0.14.5",
+    "vue-tsc": "^2.0.6",
+    "typescript": "^5.3.3",
+    "@types/node": "^20.11.16",
+    "sass": "^1.71.1"
+  },
+  "author": "EDY",
+  "license": "MIT",
+  "pnpm": {
+    "onlyBuiltDependencies": ["@parcel/watcher", "electron", "esbuild", "sharp", "tesseract.js", "vue-demi"]
+  }
+}

@@ -1,0 +1,64 @@
+import { contextBridge, ipcRenderer } from 'electron'
+
+contextBridge.exposeInMainWorld('electronAPI', {
+  // 截图
+  screenshot: {
+    close: () => ipcRenderer.send('screenshot:close'),
+    pin: (imageData: string) => ipcRenderer.send('screenshot:pin', imageData),
+    onSetImage: (callback: (data: string) => void) => {
+      ipcRenderer.on('pin:set-image', (_event, data) => callback(data))
+    },
+    capture: () => ipcRenderer.invoke('screenshot:capture'),
+    ocr: (imageData: string) => ipcRenderer.invoke('screenshot:ocr', imageData),
+    translate: (text: string, from: string, to: string) => ipcRenderer.invoke('screenshot:translate', text, from, to)
+  },
+
+  // 超分辨率
+  superResolution: {
+    process: (options: any) => ipcRenderer.invoke('sr:process', options),
+    cancel: () => ipcRenderer.send('sr:cancel'),
+    onProgress: (callback: (progress: number, stage: string) => void) => {
+      ipcRenderer.on('sr:progress', (_event, progress, stage) => callback(progress, stage))
+    },
+    getModels: () => ipcRenderer.invoke('sr:get-models'),
+    checkDependencies: () => ipcRenderer.invoke('sr:check-dependencies')
+  },
+
+  // 视频下载
+  videoDownload: {
+    getInfo: (url: string) => ipcRenderer.invoke('vd:get-info', url),
+    download: (url: string, options: any) => ipcRenderer.invoke('vd:download', url, options),
+    cancel: () => ipcRenderer.send('vd:cancel'),
+    onProgress: (callback: (progress: number, speed: string) => void) => {
+      ipcRenderer.on('vd:progress', (_event, progress, speed) => callback(progress, speed))
+    }
+  },
+
+  // 图片压缩
+  imageCompress: {
+    compress: (files: string[], options: any) => ipcRenderer.invoke('ic:compress', files, options),
+    onProgress: (callback: (current: number, total: number) => void) => {
+      ipcRenderer.on('ic:progress', (_event, current, total) => callback(current, total))
+    }
+  },
+
+  // 去水印
+  watermarkRemove: {
+    processImage: (filePath: string, regions: any[]) => ipcRenderer.invoke('wm:process-image', filePath, regions),
+    processVideo: (filePath: string, regions: any[], options: any) => ipcRenderer.invoke('wm:process-video', filePath, regions, options),
+    cancel: () => ipcRenderer.send('wm:cancel'),
+    onProgress: (callback: (progress: number, stage: string) => void) => {
+      ipcRenderer.on('wm:progress', (_event, progress, stage) => callback(progress, stage))
+    },
+    preview: (filePath: string, regions: any[], frame?: number) => ipcRenderer.invoke('wm:preview', filePath, regions, frame)
+  },
+
+  // 通用
+  app: {
+    getBinPath: (name: string) => ipcRenderer.invoke('app:get-bin-path', name),
+    openExternal: (url: string) => ipcRenderer.invoke('app:open-external', url),
+    selectFile: (options: any) => ipcRenderer.invoke('app:select-file', options),
+    selectDirectory: () => ipcRenderer.invoke('app:select-directory'),
+    showSaveDialog: (options: any) => ipcRenderer.invoke('app:show-save-dialog', options)
+  }
+})

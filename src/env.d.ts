@@ -1,0 +1,51 @@
+/// <reference types="vite/client" />
+
+declare module '*.vue' {
+  import type { DefineComponent } from 'vue'
+  const component: DefineComponent<{}, {}, any>
+  export default component
+}
+
+interface Window {
+  electronAPI: {
+    screenshot: {
+      close: () => void
+      pin: (imageData: string) => void
+      onSetImage: (callback: (data: string) => void) => void
+      capture: () => Promise<string | null>
+      ocr: (imageData: string) => Promise<{ success: boolean; text?: string; error?: string }>
+      translate: (text: string, from: string, to: string) => Promise<{ success: boolean; text?: string; error?: string }>
+    }
+    superResolution: {
+      process: (options: any) => Promise<{ success: boolean; error?: string; outputPath?: string }>
+      cancel: () => void
+      onProgress: (callback: (progress: number, stage: string) => void) => void
+      getModels: () => Promise<Array<{ id: string; name: string; description: string }>>
+      checkDependencies: () => Promise<Record<string, boolean | string>>
+    }
+    videoDownload: {
+      getInfo: (url: string) => Promise<{ success: boolean; info?: any; error?: string }>
+      download: (url: string, options: any) => Promise<{ success: boolean; error?: string }>
+      cancel: () => void
+      onProgress: (callback: (progress: number, speed: string) => void) => void
+    }
+    imageCompress: {
+      compress: (files: string[], options: any) => Promise<{ success: boolean; results?: any[]; error?: string }>
+      onProgress: (callback: (current: number, total: number) => void) => void
+    }
+    watermarkRemove: {
+      processImage: (filePath: string, regions: any[]) => Promise<{ success: boolean; outputPath?: string; error?: string }>
+      processVideo: (filePath: string, regions: any[], options: any) => Promise<{ success: boolean; outputPath?: string; error?: string }>
+      cancel: () => void
+      onProgress: (callback: (progress: number, stage: string) => void) => void
+      preview: (filePath: string, regions: any[], frame?: number) => Promise<{ success: boolean; imageData?: string; error?: string }>
+    }
+    app: {
+      getBinPath: (name: string) => Promise<string>
+      openExternal: (url: string) => Promise<void>
+      selectFile: (options?: any) => Promise<string[] | null>
+      selectDirectory: () => Promise<string | null>
+      showSaveDialog: (options?: any) => Promise<string | null>
+    }
+  }
+}

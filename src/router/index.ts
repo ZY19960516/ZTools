@@ -1,0 +1,49 @@
+import { createRouter, createWebHashHistory } from 'vue-router'
+
+const router = createRouter({
+  history: createWebHashHistory(),
+  routes: [
+    {
+      path: '/',
+      name: 'home',
+      component: () => import('@/views/Home.vue')
+    },
+    {
+      path: '/screenshot',
+      name: 'screenshot',
+      component: () => import('@/views/Screenshot.vue')
+    },
+    {
+      path: '/super-resolution',
+      name: 'super-resolution',
+      component: () => import('@/views/SuperResolution.vue')
+    },
+    {
+      path: '/video-download',
+      name: 'video-download',
+      component: () => import('@/views/VideoDownload.vue')
+    },
+    {
+      path: '/image-compress',
+      name: 'image-compress',
+      component: () => import('@/views/ImageCompress.vue')
+    },
+    {
+      path: '/watermark-remove',
+      name: 'watermark-remove',
+      component: () => import('@/views/WatermarkRemove.vue')
+    },
+    {
+      path: '/screenshot-overlay',
+      name: 'screenshot-overlay',
+      component: () => import('@/views/ScreenshotOverlay.vue')
+    },
+    {
+      path: '/screenshot-pin',
+      name: 'screenshot-pin',
+      component: () => import('@/views/ScreenshotPin.vue')
+    }
+  ]
+})
+
+export default router
