@@ -16,3 +16,4 @@ resources/models/*.param
 *.log
 .DS_Store
 Thumbs.db
+*.traineddata
