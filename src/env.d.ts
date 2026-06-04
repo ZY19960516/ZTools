@@ -40,6 +40,12 @@ interface Window {
       onProgress: (callback: (progress: number, stage: string) => void) => void
       preview: (filePath: string, regions: any[], frame?: number) => Promise<{ success: boolean; imageData?: string; error?: string }>
     }
+    docConvert: {
+      imgToPdf: (images: string[], outputPath: string, options: any) => Promise<{ success: boolean; error?: string; outputPath?: string }>
+      pdfToImg: (pdfPath: string, outputDir: string, options: any) => Promise<{ success: boolean; error?: string; pageCount?: number }>
+      pdfToWord: (pdfPath: string, outputPath: string) => Promise<{ success: boolean; error?: string; outputPath?: string }>
+      onProgress: (callback: (progress: number, stage: string) => void) => void
+    }
     deps: {
       check: () => Promise<{ allReady: boolean; missing: Array<{ name: string; label: string }>; installed: Array<{ name: string; label: string }> }>
       downloadAll: () => Promise<{ success: boolean; error?: string; message?: string }>

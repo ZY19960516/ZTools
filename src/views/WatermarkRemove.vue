@@ -316,7 +316,7 @@ async function previewResult() {
   }
   previewing.value = true
   try {
-    const result = await window.electronAPI.watermarkRemove.preview(filePath.value, regions.value)
+    const result = await window.electronAPI.watermarkRemove.preview(filePath.value, regions.value.map(r => ({ x: r.x, y: r.y, width: r.width, height: r.height })))
     if (result.success && result.imageData) {
       previewImage.value = result.imageData
     } else {
@@ -331,11 +331,13 @@ async function startProcess() {
   processing.value = true
   progress.value = 0
 
+  const regionData = regions.value.map(r => ({ x: r.x, y: r.y, width: r.width, height: r.height }))
+
   let result
   if (fileType.value === 'image') {
-    result = await window.electronAPI.watermarkRemove.processImage(filePath.value, regions.value)
+    result = await window.electronAPI.watermarkRemove.processImage(filePath.value, regionData)
   } else {
-    result = await window.electronAPI.watermarkRemove.processVideo(filePath.value, regions.value, {})
+    result = await window.electronAPI.watermarkRemove.processVideo(filePath.value, regionData, {})
   }
 
   processing.value = false

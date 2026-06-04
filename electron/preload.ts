@@ -53,6 +53,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
     preview: (filePath: string, regions: any[], frame?: number) => ipcRenderer.invoke('wm:preview', filePath, regions, frame)
   },
 
+  // 文档转换
+  docConvert: {
+    imgToPdf: (images: string[], outputPath: string, options: any) => ipcRenderer.invoke('doc:img-to-pdf', images, outputPath, options),
+    pdfToImg: (pdfPath: string, outputDir: string, options: any) => ipcRenderer.invoke('doc:pdf-to-img', pdfPath, outputDir, options),
+    pdfToWord: (pdfPath: string, outputPath: string) => ipcRenderer.invoke('doc:pdf-to-word', pdfPath, outputPath),
+    onProgress: (callback: (progress: number, stage: string) => void) => {
+      ipcRenderer.on('doc:progress', (_event, progress, stage) => callback(progress, stage))
+    }
+  },
+
   // 依赖管理
   deps: {
     check: () => ipcRenderer.invoke('deps:check'),

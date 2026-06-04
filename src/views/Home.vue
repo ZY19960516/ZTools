@@ -97,6 +97,14 @@ const tools = [
     color: '#909399',
     route: '/watermark-remove',
     shortcut: ''
+  },
+  {
+    name: '文档转换',
+    description: '图片转PDF、PDF转图片、PDF转Word',
+    icon: 'Document',
+    color: '#8e44ad',
+    route: '/doc-convert',
+    shortcut: ''
   }
 ]
 

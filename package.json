@@ -14,8 +14,10 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",
+    "adm-zip": "^0.5.17",
     "element-plus": "^2.6.1",
     "opencv-wasm": "^4.3.0-10",
+    "pdfkit": "^0.18.0",
     "pinia": "^2.1.7",
     "sharp": "^0.33.2",
     "tesseract.js": "^5.0.4",
@@ -24,6 +26,7 @@
   },
   "devDependencies": {
     "@types/node": "^20.11.16",
+    "@types/pdfkit": "^0.17.6",
     "@vitejs/plugin-vue": "^5.0.4",
     "electron": "^28.2.1",
     "electron-builder": "^24.13.3",

@@ -34,6 +34,11 @@ const router = createRouter({
       component: () => import('@/views/WatermarkRemove.vue')
     },
     {
+      path: '/doc-convert',
+      name: 'doc-convert',
+      component: () => import('@/views/DocConvert.vue')
+    },
+    {
       path: '/screenshot-overlay',
       name: 'screenshot-overlay',
       component: () => import('@/views/ScreenshotOverlay.vue')
