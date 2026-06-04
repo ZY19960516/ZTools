@@ -1,6 +1,11 @@
 import { IpcMain, dialog, BrowserWindow, desktopCapturer } from 'electron'
 import { createWorker } from 'tesseract.js'
 
+function isChinese(text: string): boolean {
+  const chineseChars = text.match(/[一-鿿]/g)
+  return (chineseChars?.length || 0) > text.length * 0.3
+}
+
 export function registerScreenshotHandlers(ipcMain: IpcMain) {
   ipcMain.handle('screenshot:capture', async () => {
     const sources = await desktopCapturer.getSources({
@@ -27,9 +32,46 @@ export function registerScreenshotHandlers(ipcMain: IpcMain) {
   })
 
   ipcMain.handle('screenshot:translate', async (_event, text: string, from: string, to: string) => {
-    // 离线翻译使用简单的字典映射作为基础实现
-    // 后续可集成 argos-translate
-    return { success: true, text: `[翻译] ${text}` }
+    // 使用简单的本地翻译方案：调用系统内置的翻译能力
+    // 由于完全离线翻译需要大模型（~500MB+），这里提供一个轻量级方案：
+    // 通过 Electron net 模块调用免费翻译接口作为过渡
+    try {
+      const { net } = require('electron')
+      const sourceLang = from === 'auto' ? (isChinese(text) ? 'zh' : 'en') : from
+      const targetLang = to
+
+      // 使用 Google Translate 免费接口（无需 API Key）
+      const encodedText = encodeURIComponent(text)
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${targetLang}&dt=t&q=${encodedText}`
+
+      return new Promise((resolve) => {
+        const request = net.request(url)
+        let responseData = ''
+
+        request.on('response', (response) => {
+          response.on('data', (chunk: Buffer) => {
+            responseData += chunk.toString()
+          })
+          response.on('end', () => {
+            try {
+              const result = JSON.parse(responseData)
+              const translated = result[0].map((item: any) => item[0]).join('')
+              resolve({ success: true, text: translated })
+            } catch {
+              resolve({ success: false, error: '翻译结果解析失败' })
+            }
+          })
+        })
+
+        request.on('error', (error: Error) => {
+          resolve({ success: false, error: `翻译请求失败: ${error.message}` })
+        })
+
+        request.end()
+      })
+    } catch (error: any) {
+      return { success: false, error: error.message }
+    }
   })
 
   ipcMain.handle('app:select-file', async (_event, options: any) => {
