@@ -1,7 +1,7 @@
 import { IpcMain, BrowserWindow } from 'electron'
 import { spawn } from 'child_process'
 import { getBinPath } from './bin-path'
-import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'fs'
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync, mkdtempSync, rmSync } from 'fs'
 import { join, parse } from 'path'
 
 export function registerDocConvertHandlers(ipcMain: IpcMain) {
@@ -77,28 +77,51 @@ export function registerDocConvertHandlers(ipcMain: IpcMain) {
       const parsed = parse(pdfPath)
       const ext = options.format || 'png'
       const dpi = options.dpi || 150
-      const scale = dpi / 72
 
-      // 使用 sharp + pdf 渲染（通过 poppler/mutool 或 ffmpeg）
-      // 备用方案：用 sharp 直接读取 PDF 页面（sharp 支持 PDF 输入）
-      const sharp = require('sharp')
-
-      // sharp 支持读取 PDF，但需要设置密度
-      const pdfBuffer = readFileSync(pdfPath)
-      const pdfInfo = await sharp(pdfBuffer, { density: dpi }).metadata()
-      const pageCount = pdfInfo.pages || 1
-
-      for (let page = 0; page < pageCount; page++) {
-        sender.webContents.send('doc:progress', ((page + 1) / pageCount) * 100, `导出第 ${page + 1}/${pageCount} 页`)
-
-        const outputFile = join(outputDir, `${parsed.name}_第${page + 1}页.${ext}`)
-
-        await sharp(pdfBuffer, { density: dpi, page })
-          .toFormat(ext as any, { quality: 95 })
-          .toFile(outputFile)
+      // sharp 不支持 PDF 输入，使用 ffmpeg 将 PDF 转为图片
+      // ffmpeg 内置的 PDF 解码器可以逐页导出
+      if (!existsSync(ffmpegPath)) {
+        return { success: false, error: '缺少视频处理器(ffmpeg)，请先在首页下载依赖' }
       }
 
-      return { success: true, pageCount }
+      // 先用 ffmpeg 获取页数（通过尝试转换来确定）
+      // ffmpeg 对 PDF 的支持：每页作为一帧
+      const outputPattern = join(outputDir, `${parsed.name}_第%d页.${ext}`)
+
+      await new Promise<void>((resolve, reject) => {
+        const args = [
+          '-i', pdfPath,
+          '-vf', `scale=iw*${dpi}/72:ih*${dpi}/72`,
+        ]
+
+        if (ext === 'jpg') {
+          args.push('-q:v', '2')
+        }
+
+        args.push('-y', outputPattern)
+
+        const proc = spawn(ffmpegPath, args)
+        let stderr = ''
+        proc.stderr.on('data', (data: Buffer) => {
+          stderr += data.toString()
+          // 解析进度
+          const match = data.toString().match(/frame=\s*(\d+)/)
+          if (match) {
+            sender.webContents.send('doc:progress', 50, `导出第 ${match[1]} 页...`)
+          }
+        })
+        proc.on('close', (code) => {
+          if (code === 0) resolve()
+          else reject(new Error(`转换失败: ${stderr.slice(-200)}`))
+        })
+        proc.on('error', reject)
+      })
+
+      // 统计输出了多少页
+      const outputFiles = readdirSync(outputDir).filter(f => f.startsWith(parsed.name) && f.endsWith(`.${ext}`))
+      sender.webContents.send('doc:progress', 100, '完成')
+
+      return { success: true, pageCount: outputFiles.length }
     } catch (error: any) {
       return { success: false, error: error.message }
     }
@@ -109,35 +132,57 @@ export function registerDocConvertHandlers(ipcMain: IpcMain) {
     if (!sender) return { success: false, error: '窗口已关闭' }
 
     try {
-      const sharp = require('sharp')
       const { createWorker } = require('tesseract.js')
+      const ffmpegPath = getBinPath('ffmpeg')
 
-      sender.webContents.send('doc:progress', 10, '读取PDF...')
+      if (!existsSync(ffmpegPath)) {
+        return { success: false, error: '缺少视频处理器(ffmpeg)，请先在首页下载依赖' }
+      }
 
-      const pdfBuffer = readFileSync(pdfPath)
-      const pdfInfo = await sharp(pdfBuffer, { density: 150 }).metadata()
-      const pageCount = pdfInfo.pages || 1
+      sender.webContents.send('doc:progress', 5, '读取PDF...')
+
+      // 用 ffmpeg 将 PDF 逐页转为 PNG，再 OCR
+      const { tmpdir } = require('os')
+      const tempDir = mkdtempSync(join(tmpdir(), 'media-toolbox-pdf-'))
+      const parsed = parse(pdfPath)
+
+      await new Promise<void>((resolve, reject) => {
+        const proc = spawn(ffmpegPath, [
+          '-i', pdfPath,
+          '-vf', 'scale=iw*2:ih*2',
+          '-y', join(tempDir, 'page_%04d.png')
+        ])
+        proc.on('close', (code) => code === 0 ? resolve() : reject(new Error('PDF拆页失败')))
+        proc.on('error', reject)
+      })
+
+      const pages = readdirSync(tempDir).filter(f => f.endsWith('.png')).sort()
+      const pageCount = pages.length
+
+      if (pageCount === 0) {
+        rmSync(tempDir, { recursive: true, force: true })
+        return { success: false, error: 'PDF解析失败，未能提取页面' }
+      }
+
+      sender.webContents.send('doc:progress', 15, `共 ${pageCount} 页，开始识别...`)
 
       let fullText = ''
 
-      for (let page = 0; page < pageCount; page++) {
-        sender.webContents.send('doc:progress', 10 + ((page + 1) / pageCount) * 80, `识别第 ${page + 1}/${pageCount} 页文字`)
+      for (let i = 0; i < pageCount; i++) {
+        sender.webContents.send('doc:progress', 15 + ((i + 1) / pageCount) * 75, `识别第 ${i + 1}/${pageCount} 页文字`)
 
-        // 将每页渲染为图片后OCR
-        const pageBuffer = await sharp(pdfBuffer, { density: 150, page })
-          .png()
-          .toBuffer()
-
+        const pageBuffer = readFileSync(join(tempDir, pages[i]))
         const worker = await createWorker('chi_sim+eng')
         const { data: { text } } = await worker.recognize(pageBuffer)
         await worker.terminate()
 
-        fullText += text + '\n\n--- 第 ' + (page + 1) + ' 页 ---\n\n'
+        fullText += text + '\n\n--- 第 ' + (i + 1) + ' 页 ---\n\n'
       }
+
+      rmSync(tempDir, { recursive: true, force: true })
 
       sender.webContents.send('doc:progress', 95, '生成Word文档...')
 
-      // 生成简单的 docx（使用 XML 方式）
       const docxContent = generateDocx(fullText)
       writeFileSync(outputPath, docxContent)
 
