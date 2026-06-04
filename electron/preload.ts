@@ -53,6 +53,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
     preview: (filePath: string, regions: any[], frame?: number) => ipcRenderer.invoke('wm:preview', filePath, regions, frame)
   },
 
+  // 依赖管理
+  deps: {
+    check: () => ipcRenderer.invoke('deps:check'),
+    downloadAll: () => ipcRenderer.invoke('deps:download-all'),
+    downloadSingle: (name: string) => ipcRenderer.invoke('deps:download-single', name),
+    onProgress: (callback: (data: any) => void) => {
+      ipcRenderer.on('deps:progress', (_event, data) => callback(data))
+    }
+  },
+
   // 通用
   app: {
     getBinPath: (name: string) => ipcRenderer.invoke('app:get-bin-path', name),

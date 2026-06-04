@@ -40,6 +40,12 @@ interface Window {
       onProgress: (callback: (progress: number, stage: string) => void) => void
       preview: (filePath: string, regions: any[], frame?: number) => Promise<{ success: boolean; imageData?: string; error?: string }>
     }
+    deps: {
+      check: () => Promise<{ allReady: boolean; missing: Array<{ name: string; label: string }>; installed: Array<{ name: string; label: string }> }>
+      downloadAll: () => Promise<{ success: boolean; error?: string; message?: string }>
+      downloadSingle: (name: string) => Promise<{ success: boolean; error?: string }>
+      onProgress: (callback: (data: { name: string; label: string; progress: number; stage: string; total: number; current: number }) => void) => void
+    }
     app: {
       getBinPath: (name: string) => Promise<string>
       openExternal: (url: string) => Promise<void>
