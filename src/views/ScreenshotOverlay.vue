@@ -8,14 +8,30 @@
     >
       <div v-if="selected" class="toolbar">
         <el-button-group>
-          <el-button size="small" @click="addText"><el-icon><EditPen /></el-icon></el-button>
-          <el-button size="small" @click="addRect"><el-icon><FullScreen /></el-icon></el-button>
-          <el-button size="small" @click="addArrow"><el-icon><Right /></el-icon></el-button>
-          <el-button size="small" @click="addMosaic"><el-icon><Grid /></el-icon></el-button>
-          <el-button size="small" @click="performOcr" :loading="ocrLoading"><el-icon><Document /></el-icon></el-button>
-          <el-button size="small" type="success" @click="pinToDesktop"><el-icon><Paperclip /></el-icon></el-button>
-          <el-button size="small" type="primary" @click="saveScreenshot"><el-icon><Check /></el-icon></el-button>
-          <el-button size="small" @click="cancelScreenshot"><el-icon><Close /></el-icon></el-button>
+          <el-tooltip content="添加文字" placement="top" :show-after="300">
+            <el-button size="small" @click="addText"><el-icon><EditPen /></el-icon></el-button>
+          </el-tooltip>
+          <el-tooltip content="画矩形" placement="top" :show-after="300">
+            <el-button size="small" @click="addRect"><el-icon><FullScreen /></el-icon></el-button>
+          </el-tooltip>
+          <el-tooltip content="画箭头" placement="top" :show-after="300">
+            <el-button size="small" @click="addArrow"><el-icon><Right /></el-icon></el-button>
+          </el-tooltip>
+          <el-tooltip content="马赛克" placement="top" :show-after="300">
+            <el-button size="small" @click="addMosaic"><el-icon><Grid /></el-icon></el-button>
+          </el-tooltip>
+          <el-tooltip content="文字识别" placement="top" :show-after="300">
+            <el-button size="small" @click="performOcr" :loading="ocrLoading"><el-icon><Document /></el-icon></el-button>
+          </el-tooltip>
+          <el-tooltip content="固定到桌面" placement="top" :show-after="300">
+            <el-button size="small" type="success" @click="pinToDesktop"><el-icon><Paperclip /></el-icon></el-button>
+          </el-tooltip>
+          <el-tooltip content="复制到剪贴板" placement="top" :show-after="300">
+            <el-button size="small" type="primary" @click="saveScreenshot"><el-icon><Check /></el-icon></el-button>
+          </el-tooltip>
+          <el-tooltip content="取消" placement="top" :show-after="300">
+            <el-button size="small" @click="cancelScreenshot"><el-icon><Close /></el-icon></el-button>
+          </el-tooltip>
         </el-button-group>
       </div>
     </div>
@@ -64,6 +80,7 @@ const textContent = ref('')
 const textInputRef = ref<HTMLInputElement>()
 const textX = ref(0)
 const textY = ref(0)
+let originalImage: HTMLImageElement | null = null
 
 const annotations: Array<{ type: string; data: any }> = []
 
@@ -96,11 +113,16 @@ onMounted(async () => {
   if (imageData && canvasRef.value) {
     const img = new Image()
     img.onload = () => {
+      originalImage = img
       const canvas = canvasRef.value!
       canvas.width = window.innerWidth
       canvas.height = window.innerHeight
       const ctx = canvas.getContext('2d')!
+      // 先绘制原图
       ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      // 在整个画面上叠加半透明黑色遮罩
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.3)'
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
     }
     img.src = imageData
   }
@@ -128,7 +150,27 @@ function endSelection() {
   const h = Math.abs(endY.value - startY.value)
   if (w > 10 && h > 10) {
     selected.value = true
+    // 选区确定后，清除选区内的遮罩，显示原始画面
+    clearSelectionMask()
   }
+}
+
+function clearSelectionMask() {
+  const canvas = canvasRef.value!
+  const ctx = canvas.getContext('2d')!
+  if (!originalImage) return
+
+  // 重绘：原图 + 遮罩，选区内保持原图清晰
+  ctx.drawImage(originalImage, 0, 0, canvas.width, canvas.height)
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.3)'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
+
+  // 选区内恢复原图（无遮罩）
+  const x = Math.min(startX.value, endX.value)
+  const y = Math.min(startY.value, endY.value)
+  const w = Math.abs(endX.value - startX.value)
+  const h = Math.abs(endY.value - startY.value)
+  ctx.drawImage(originalImage, x, y, w, h, x, y, w, h)
 }
 
 function getSelectionImageData(): string {
