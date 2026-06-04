@@ -16,7 +16,7 @@ function createMainWindow() {
     height: 800,
     minWidth: 900,
     minHeight: 600,
-    title: 'Media Toolbox',
+    title: '媒体工具箱',
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
       contextIsolation: true,

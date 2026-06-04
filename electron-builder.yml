@@ -1,5 +1,5 @@
 appId: com.edy.media-toolbox
-productName: Media Toolbox
+productName: 媒体工具箱
 copyright: Copyright © 2024 EDY
 
 directories:
@@ -37,7 +37,7 @@ nsis:
   installerHeaderIcon: build/icon.ico
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  shortcutName: Media Toolbox
+  shortcutName: 媒体工具箱
   language: 2052
 
 mac:
