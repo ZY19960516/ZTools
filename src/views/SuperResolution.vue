@@ -46,9 +46,9 @@
           <template #title>
             缺少必要组件，请将以下文件放入 resources/bin 目录：
             <ul style="margin-top: 8px; padding-left: 20px;">
-              <li v-if="!deps.ffmpeg">ffmpeg.exe / ffprobe.exe — <a href="#" @click.prevent="openUrl('https://www.gyan.dev/ffmpeg/builds/')">下载地址</a></li>
-              <li v-if="!deps.realesrgan">realesrgan-ncnn-vulkan.exe — <a href="#" @click.prevent="openUrl('https://github.com/xinntao/Real-ESRGAN/releases')">下载地址</a></li>
-              <li v-if="!deps.rife">rife-ncnn-vulkan.exe（补帧功能可选）— <a href="#" @click.prevent="openUrl('https://github.com/nihui/rife-ncnn-vulkan/releases')">下载地址</a></li>
+              <li v-if="!deps.ffmpeg">视频处理器（ffmpeg.exe / ffprobe.exe）— <a href="#" @click.prevent="openUrl('https://www.gyan.dev/ffmpeg/builds/')">下载地址</a></li>
+              <li v-if="!deps.realesrgan">超分辨率引擎（realesrgan-ncnn-vulkan.exe）— <a href="#" @click.prevent="openUrl('https://github.com/xinntao/Real-ESRGAN/releases')">下载地址</a></li>
+              <li v-if="!deps.rife">补帧引擎（rife-ncnn-vulkan.exe，可选）— <a href="#" @click.prevent="openUrl('https://github.com/nihui/rife-ncnn-vulkan/releases')">下载地址</a></li>
             </ul>
           </template>
         </el-alert>
