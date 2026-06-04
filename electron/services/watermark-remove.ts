@@ -151,26 +151,20 @@ export function registerWatermarkHandlers(ipcMain: IpcMain) {
 
 async function createMask(width: number, height: number, regions: WatermarkRegion[]): Promise<Buffer> {
   const sharp = require('sharp')
-  // 创建黑色底图
-  let mask = sharp({
-    create: { width, height, channels: 1, background: { r: 0 } }
-  }).png()
 
-  // 在水印区域画白色矩形
-  const overlays = regions.map(r => ({
-    input: Buffer.from(
-      `<svg width="${width}" height="${height}">
-        <rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="white"/>
-      </svg>`
-    ),
-    top: 0,
-    left: 0
-  }))
+  // 在水印区域画白色矩形（使用 4 通道 RGBA）
+  const svgRects = regions.map(r =>
+    `<rect x="${r.x}" y="${r.y}" width="${r.width}" height="${r.height}" fill="white"/>`
+  ).join('')
 
-  const result = await sharp({
-    create: { width, height, channels: 1, background: { r: 0 } }
-  })
-    .composite(overlays.map(o => ({ ...o, blend: 'over' as const })))
+  const svgBuffer = Buffer.from(
+    `<svg width="${width}" height="${height}">
+      <rect width="${width}" height="${height}" fill="black"/>
+      ${svgRects}
+    </svg>`
+  )
+
+  const result = await sharp(svgBuffer)
     .png()
     .toBuffer()
 
