@@ -50,7 +50,7 @@ export function registerVideoDownloadHandlers(ipcMain: IpcMain) {
                   ext: f.ext,
                   resolution: f.resolution || `${f.width || '?'}x${f.height || '?'}`,
                   filesize: f.filesize || f.filesize_approx || null,
-                  vcodec: f.vcodec || 'unknown',
+                  vcodec: f.vcodec || '未知',
                   acodec: f.acodec || 'none',
                   note: f.format_note || ''
                 }))

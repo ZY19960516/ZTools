@@ -38,9 +38,9 @@ export function registerSuperResolutionHandlers(ipcMain: IpcMain) {
 
   ipcMain.handle('sr:get-models', async () => {
     return [
-      { id: 'realesrgan-x4plus', name: 'Real-ESRGAN x4plus', description: '通用超分辨率模型，适合真实照片' },
-      { id: 'realesrgan-x4plus-anime', name: 'Real-ESRGAN x4plus Anime', description: '针对动漫/二次元优化' },
-      { id: 'realesr-animevideov3', name: 'RealESR AnimeVideo v3', description: '针对动漫视频优化，速度更快' }
+      { id: 'realesrgan-x4plus', name: '通用超分模型', description: '适合真实照片、风景、人像等' },
+      { id: 'realesrgan-x4plus-anime', name: '动漫超分模型', description: '针对动漫/二次元优化，边缘更锐利' },
+      { id: 'realesr-animevideov3', name: '动漫视频模型', description: '针对动漫视频优化，速度更快' }
     ]
   })
 
