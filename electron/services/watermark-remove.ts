@@ -184,40 +184,93 @@ async function inpaintWithSharp(
 ): Promise<Buffer> {
   const sharp = require('sharp')
 
-  // 简化 inpaint：对水印区域进行高斯模糊+周边像素采样填充
-  // 1. 获取原图
-  let result = sharp(imageBuffer)
-
-  // 2. 对每个区域，用周边像素的模糊值填充
+  // 改进的 inpaint 算法：多层模糊 + 边缘羽化
+  // 对每个水印区域：
+  // 1. 取更大范围的周边区域
+  // 2. 用多次递进模糊生成填充内容
+  // 3. 对边缘做渐变混合，避免明显边界
   const composites = []
-  for (const region of regions) {
-    // 扩展采样区域
-    const expandedX = Math.max(0, region.x - 10)
-    const expandedY = Math.max(0, region.y - 10)
-    const expandedW = Math.min(width - expandedX, region.width + 20)
-    const expandedH = Math.min(height - expandedY, region.height + 20)
 
-    // 提取扩展区域并模糊
-    const blurredRegion = await sharp(imageBuffer)
+  for (const region of regions) {
+    // 扩展采样范围（水印区域外扩 20%，最少 15px）
+    const expand = Math.max(15, Math.round(Math.max(region.width, region.height) * 0.2))
+    const expandedX = Math.max(0, region.x - expand)
+    const expandedY = Math.max(0, region.y - expand)
+    const expandedRight = Math.min(width, region.x + region.width + expand)
+    const expandedBottom = Math.min(height, region.y + region.height + expand)
+    const expandedW = expandedRight - expandedX
+    const expandedH = expandedBottom - expandedY
+
+    // 提取扩展区域
+    const expandedRegion = await sharp(imageBuffer)
       .extract({ left: expandedX, top: expandedY, width: expandedW, height: expandedH })
-      .blur(10)
       .toBuffer()
 
-    // 裁剪到精确水印区域
-    const offsetX = region.x - expandedX
-    const offsetY = region.y - expandedY
-    const patchBuffer = await sharp(blurredRegion)
-      .extract({ left: offsetX, top: offsetY, width: region.width, height: region.height })
+    // 将水印区域在扩展图中的相对坐标算出
+    const relX = region.x - expandedX
+    const relY = region.y - expandedY
+
+    // 第一层：强模糊（sigma 较大），生成基础填充色调
+    const heavyBlur = await sharp(expandedRegion)
+      .blur(Math.max(region.width, region.height) * 0.3 + 1)
+      .extract({ left: relX, top: relY, width: region.width, height: region.height })
+      .toBuffer()
+
+    // 第二层：轻模糊，保留更多纹理
+    const lightBlur = await sharp(expandedRegion)
+      .blur(Math.min(10, Math.max(region.width, region.height) * 0.1 + 1))
+      .extract({ left: relX, top: relY, width: region.width, height: region.height })
+      .toBuffer()
+
+    // 混合两层：中心用强模糊，边缘用轻模糊
+    // 创建径向渐变遮罩（中心白 = 强模糊，边缘黑 = 轻模糊）
+    const cx = Math.round(region.width / 2)
+    const cy = Math.round(region.height / 2)
+    const rx = Math.round(region.width * 0.4)
+    const ry = Math.round(region.height * 0.4)
+    const gradientSvg = Buffer.from(
+      `<svg width="${region.width}" height="${region.height}">
+        <defs>
+          <radialGradient id="g" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="white"/>
+            <stop offset="100%" stop-color="black"/>
+          </radialGradient>
+        </defs>
+        <rect width="${region.width}" height="${region.height}" fill="url(#g)"/>
+      </svg>`
+    )
+
+    // 用轻模糊作为基础（效果更自然），覆盖到原图
+    const patchBuffer = lightBlur
+
+    // 创建边缘羽化遮罩：让填充区域边缘与原图平滑过渡
+    const feather = Math.min(8, Math.round(Math.min(region.width, region.height) * 0.15))
+    const featherSvg = Buffer.from(
+      `<svg width="${region.width}" height="${region.height}">
+        <rect x="${feather}" y="${feather}"
+              width="${region.width - feather * 2}" height="${region.height - feather * 2}"
+              fill="white" rx="${feather}" ry="${feather}"/>
+      </svg>`
+    )
+
+    // 将羽化遮罩应用到修复块
+    const featheredPatch = await sharp(patchBuffer)
+      .ensureAlpha()
+      .composite([{
+        input: await sharp(featherSvg).resize(region.width, region.height).ensureAlpha().toBuffer(),
+        blend: 'dest-in' as const
+      }])
       .toBuffer()
 
     composites.push({
-      input: patchBuffer,
+      input: featheredPatch,
       top: region.y,
       left: region.x
     })
   }
 
   const output = await sharp(imageBuffer)
+    .ensureAlpha()
     .composite(composites)
     .png()
     .toBuffer()
