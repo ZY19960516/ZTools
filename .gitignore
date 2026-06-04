@@ -3,6 +3,8 @@ dist/
 dist-electron/
 release/
 resources/bin/*.exe
+resources/bin/*.dll
+resources/bin/*.zip
 resources/bin/tesseract/
 resources/models/*.bin
 resources/models/*.param
