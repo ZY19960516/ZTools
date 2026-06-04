@@ -23,7 +23,6 @@ export function registerWatermarkHandlers(ipcMain: IpcMain) {
       let imageBuffer: Buffer
 
       if (isVideo) {
-        // 从视频中提取指定帧
         const ffmpegPath = getBinPath('ffmpeg')
         const tempFile = join(tmpdir(), `preview_${Date.now()}.png`)
         const seekTime = frame ? (frame / 30).toFixed(2) : '0'
@@ -40,14 +39,17 @@ export function registerWatermarkHandlers(ipcMain: IpcMain) {
         imageBuffer = readFileSync(filePath)
       }
 
-      // 使用 sharp 进行 inpaint（基于区域填充）
+      // 如果没有区域，直接返回原图预览
+      if (!regions || regions.length === 0) {
+        const base64 = imageBuffer.toString('base64')
+        const ext = isVideo ? 'png' : filePath.split('.').pop()?.toLowerCase() || 'png'
+        const mime = ext === 'png' ? 'image/png' : ext === 'jpg' || ext === 'jpeg' ? 'image/jpeg' : 'image/png'
+        return { success: true, imageData: `data:${mime};base64,${base64}` }
+      }
+
       const image = sharp(imageBuffer)
       const metadata = await image.metadata()
-
-      // 创建遮罩：水印区域为白色，其他为黑色
       const maskBuffer = await createMask(metadata.width!, metadata.height!, regions)
-
-      // 对水印区域进行模糊填充（简化的 inpaint）
       const result = await inpaintWithSharp(imageBuffer, maskBuffer, regions, metadata.width!, metadata.height!)
 
       return { success: true, imageData: `data:image/png;base64,${result.toString('base64')}` }

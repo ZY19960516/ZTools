@@ -192,21 +192,13 @@ function loadImage(path: string) {
       }
     })
   } else {
-    // 图片直接加载
-    const img = new Image()
-    img.onload = () => {
-      imageEl = img
-      const maxWidth = canvas.parentElement!.clientWidth - 40
-      const maxHeight = 500
-      canvasScale = Math.min(maxWidth / img.width, maxHeight / img.height, 1)
-      canvas.width = img.width * canvasScale
-      canvas.height = img.height * canvasScale
-      const ctx = canvas.getContext('2d')!
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      originalPreview.value = canvas.toDataURL()
-    }
-    // 使用 file:// 协议加载本地文件
-    img.src = `file://${path.replace(/\\/g, '/')}`
+    // 图片通过主进程读取为 base64，避免 file:// 协议被拦截
+    window.electronAPI.watermarkRemove.preview(path, [], 0).then(result => {
+      if (result.success && result.imageData) {
+        drawImageOnCanvas(result.imageData)
+        originalPreview.value = result.imageData
+      }
+    })
   }
 }
 
