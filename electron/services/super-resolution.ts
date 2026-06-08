@@ -56,17 +56,16 @@ export function registerSuperResolutionHandlers(ipcMain: IpcMain) {
     try {
       const realesrganPath = getBinPath('realesrgan-ncnn-vulkan')
       const ffmpegPath = getBinPath('ffmpeg')
-      const modelDir = getModelPath('')
+      // 模型文件和 exe 在同一目录
+      const binDir = require('path').dirname(realesrganPath)
 
       // 判断输入是图片还是视频
       const isVideo = /\.(mp4|mkv|avi|mov|wmv|flv|webm)$/i.test(options.inputPath)
 
       if (!isVideo) {
-        // 图片直接用 realesrgan 处理
-        return await processImage(sender, realesrganPath, modelDir, options)
+        return await processImage(sender, realesrganPath, binDir, options)
       } else {
-        // 视频处理流程
-        return await processVideo(sender, realesrganPath, ffmpegPath, modelDir, options)
+        return await processVideo(sender, realesrganPath, ffmpegPath, binDir, options)
       }
     } catch (error: any) {
       return { success: false, error: error.message }
@@ -100,7 +99,7 @@ async function processImage(
       // realesrgan 不直接支持 denoise 参数，但 anime 模型可选
     }
 
-    currentProcess = spawn(realesrganPath, args)
+    currentProcess = spawn(realesrganPath, args, { cwd: modelDir })
 
     let stderr = ''
     currentProcess.stderr?.on('data', (data) => {
@@ -168,7 +167,7 @@ async function processVideo(
         '-f', 'png'
       ]
 
-      currentProcess = spawn(realesrganPath, args)
+      currentProcess = spawn(realesrganPath, args, { cwd: modelDir })
 
       currentProcess.stderr?.on('data', (data) => {
         const match = data.toString().match(/(\d+\.\d+)%/)
