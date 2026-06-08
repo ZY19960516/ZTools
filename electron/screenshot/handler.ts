@@ -45,7 +45,12 @@ export function registerScreenshotHandlers(ipcMain: IpcMain) {
       const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sourceLang}&tl=${targetLang}&dt=t&q=${encodedText}`
 
       return new Promise((resolve) => {
-        const request = net.request(url)
+        const request = net.request({
+          method: 'GET',
+          url,
+          useSessionCookies: false
+        })
+        request.setHeader('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/125.0 Safari/537.36')
         let responseData = ''
 
         request.on('response', (response) => {

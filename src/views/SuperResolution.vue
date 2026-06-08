@@ -7,55 +7,8 @@
       <h2>超分辨率工具</h2>
     </div>
     <div class="page-content">
-      <!-- 依赖检测 -->
-      <el-card v-if="!depsChecked" v-loading="checkingDeps">
-        <template #header>依赖检测</template>
-        <p>正在检测所需组件...</p>
-      </el-card>
-
-      <el-card v-if="depsChecked">
-        <template #header>
-          <div class="card-header-flex">
-            <span>环境状态</span>
-            <el-button text type="primary" @click="checkDeps">重新检测</el-button>
-          </div>
-        </template>
-        <el-descriptions :column="2" border>
-          <el-descriptions-item label="视频处理器">
-            <el-tag :type="deps.ffmpeg ? 'success' : 'danger'">
-              {{ deps.ffmpeg ? '已就绪' : '未找到' }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="超分辨率引擎">
-            <el-tag :type="deps.realesrgan ? 'success' : 'danger'">
-              {{ deps.realesrgan ? '已就绪' : '未找到' }}
-            </el-tag>
-          </el-descriptions-item>
-          <el-descriptions-item label="RIFE（补帧）">
-            <el-tag :type="deps.rife ? 'success' : 'danger'">
-              {{ deps.rife ? '已就绪' : '未找到' }}
-            </el-tag>
-          </el-descriptions-item>
-        </el-descriptions>
-        <el-alert
-          v-if="!deps.ffmpeg || !deps.realesrgan"
-          type="warning"
-          style="margin-top: 12px"
-          :closable="false"
-        >
-          <template #title>
-            缺少必要组件，请将以下文件放入 resources/bin 目录：
-            <ul style="margin-top: 8px; padding-left: 20px;">
-              <li v-if="!deps.ffmpeg">视频处理器（ffmpeg.exe / ffprobe.exe）— <a href="#" @click.prevent="openUrl('https://www.gyan.dev/ffmpeg/builds/')">下载地址</a></li>
-              <li v-if="!deps.realesrgan">超分辨率引擎（realesrgan-ncnn-vulkan.exe）— <a href="#" @click.prevent="openUrl('https://github.com/xinntao/Real-ESRGAN/releases')">下载地址</a></li>
-              <li v-if="!deps.rife">补帧引擎（rife-ncnn-vulkan.exe，可选）— <a href="#" @click.prevent="openUrl('https://github.com/nihui/rife-ncnn-vulkan/releases')">下载地址</a></li>
-            </ul>
-          </template>
-        </el-alert>
-      </el-card>
-
       <!-- 参数配置 -->
-      <el-card style="margin-top: 20px">
+      <el-card>
         <template #header>处理配置</template>
         <el-form label-width="120px" :model="form">
           <el-form-item label="输入文件">
@@ -190,7 +143,7 @@
           size="large"
           @click="startProcess"
           :loading="processing"
-          :disabled="!form.inputPath || !form.outputPath || !deps.realesrgan"
+          :disabled="!form.inputPath || !form.outputPath"
         >
           开始处理
         </el-button>
@@ -207,9 +160,6 @@ import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 
-const deps = reactive({ ffmpeg: false, realesrgan: false, rife: false })
-const depsChecked = ref(false)
-const checkingDeps = ref(true)
 const models = ref<Array<{ id: string; name: string; description: string }>>([])
 const processing = ref(false)
 const progress = ref(0)
@@ -233,23 +183,12 @@ const form = reactive({
 })
 
 onMounted(async () => {
-  await checkDeps()
   models.value = await window.electronAPI.superResolution.getModels()
   window.electronAPI.superResolution.onProgress((p, stage) => {
     progress.value = Math.round(p)
     progressStage.value = stage
   })
 })
-
-async function checkDeps() {
-  checkingDeps.value = true
-  const result = await window.electronAPI.superResolution.checkDependencies()
-  deps.ffmpeg = result.ffmpeg as boolean
-  deps.realesrgan = result.realesrgan as boolean
-  deps.rife = result.rife as boolean
-  depsChecked.value = true
-  checkingDeps.value = false
-}
 
 async function selectInput() {
   const files = await window.electronAPI.app.selectFile({
@@ -290,7 +229,10 @@ async function startProcess() {
     denoise: form.denoise,
     format: form.format,
     codec: form.codec,
-    interpolation: form.interpolation
+    interpolation: {
+      enabled: form.interpolation.enabled,
+      multiplier: form.interpolation.multiplier
+    }
   })
 
   processing.value = false
@@ -307,10 +249,6 @@ function cancelProcess() {
   window.electronAPI.superResolution.cancel()
   processing.value = false
   progressStage.value = '已取消'
-}
-
-function openUrl(url: string) {
-  window.electronAPI.app.openExternal(url)
 }
 </script>
 

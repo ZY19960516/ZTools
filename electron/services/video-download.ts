@@ -20,6 +20,17 @@ export interface VideoInfo {
   }>
 }
 
+function getYtDlpCommonArgs(): string[] {
+  return [
+    '--user-agent',
+    'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
+    '--add-header',
+    'Referer:https://www.bilibili.com/',
+    '--add-header',
+    'Origin:https://www.bilibili.com'
+  ]
+}
+
 export function registerVideoDownloadHandlers(ipcMain: IpcMain) {
   ipcMain.handle('vd:get-info', async (_event, url: string) => {
     const ytdlpPath = getBinPath('yt-dlp')
@@ -28,7 +39,7 @@ export function registerVideoDownloadHandlers(ipcMain: IpcMain) {
     }
 
     return new Promise((resolve) => {
-      const proc = spawn(ytdlpPath, ['--dump-json', '--no-playlist', url])
+      const proc = spawn(ytdlpPath, ['--dump-json', '--no-playlist', ...getYtDlpCommonArgs(), url])
       let stdout = ''
       let stderr = ''
 
@@ -83,6 +94,7 @@ export function registerVideoDownloadHandlers(ipcMain: IpcMain) {
 
     return new Promise((resolve) => {
       const args = [
+        ...getYtDlpCommonArgs(),
         url,
         '-o', `${options.outputDir}/${options.filename || '%(title)s.%(ext)s'}`,
         '--newline'

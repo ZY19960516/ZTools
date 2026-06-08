@@ -70,9 +70,9 @@ pnpm run electron:build:win
 
 ## 外部依赖（二进制文件）
 
-应用首次启动时会自动检测缺失的组件，并在首页提供「一键下载全部组件」按钮，自动从 GitHub 下载并解压到正确位置。
+应用依赖会在安装包构建前下载到 `resources/bin/`，并通过 `electron-builder.yml` 的 `extraResources` 打进安装包。客户安装后即可使用，不需要再单独安装引擎。
 
-如果网络不佳需要手动下载，可将以下文件放置到 `resources/bin/` 目录：
+`pnpm run electron:build` 和 `pnpm run electron:build:win` 会先自动执行 `node scripts/download-deps.js`，确保打包时内置完整引擎。开发环境如果缺少依赖，也可以手动运行 `pnpm run prepare:deps`。
 
 | 文件 | 用途 | 下载地址 |
 |------|------|----------|

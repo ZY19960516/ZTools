@@ -16,7 +16,7 @@
             <el-tag>Ctrl + Shift + A</el-tag> 触发截图
           </el-descriptions-item>
           <el-descriptions-item label="区域选择">鼠标拖拽选择截图区域</el-descriptions-item>
-          <el-descriptions-item label="标注工具">截图后可添加文字、箭头、矩形、马赛克</el-descriptions-item>
+          <el-descriptions-item label="标注工具">截图后可添加文字、马赛克</el-descriptions-item>
           <el-descriptions-item label="文字识别">选中区域后点击「提取文字」按钮，支持中英文识别</el-descriptions-item>
           <el-descriptions-item label="翻译">识别后可直接翻译文字内容</el-descriptions-item>
           <el-descriptions-item label="固定到桌面">点击「固定」按钮将截图固定为桌面悬浮窗口</el-descriptions-item>

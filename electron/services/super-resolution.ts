@@ -4,6 +4,11 @@ import { getBinPath, getModelPath } from './bin-path'
 import { existsSync } from 'fs'
 import { join } from 'path'
 
+function getExistingBinPath(names: string[]): string {
+  const paths = names.map(name => getBinPath(name))
+  return paths.find(path => existsSync(path)) || paths[0]
+}
+
 let currentProcess: ChildProcess | null = null
 
 export interface SuperResolutionOptions {
@@ -24,7 +29,7 @@ export function registerSuperResolutionHandlers(ipcMain: IpcMain) {
   ipcMain.handle('sr:check-dependencies', async () => {
     const ffmpegPath = getBinPath('ffmpeg')
     const realesrganPath = getBinPath('realesrgan-ncnn-vulkan')
-    const rifePath = getBinPath('rife-ncnn-vulkan')
+    const rifePath = getExistingBinPath(['rife-ncnn-vulkan', 'rife-ncnn-vulkan-v4.6'])
 
     return {
       ffmpeg: existsSync(ffmpegPath),
@@ -184,7 +189,7 @@ async function processVideo(
     // 步骤3: 补帧（如果启用）
     if (options.interpolation?.enabled) {
       window.webContents.send('sr:progress', 80, '补帧处理中...')
-      const rifePath = getBinPath('rife-ncnn-vulkan')
+      const rifePath = getExistingBinPath(['rife-ncnn-vulkan', 'rife-ncnn-vulkan-v4.6'])
       const interpDir = join(tempDir, 'interp_frames')
       mkdirSync(interpDir)
 
@@ -194,16 +199,16 @@ async function processVideo(
         '-m', getModelPath('rife-v4.6'),
         '-n', options.interpolation.multiplier.toString()
       ])
-      // 使用补帧后的目录
-      // outFramesDir 指向 interpDir
     }
+
+    const sourceFramesDir = options.interpolation?.enabled ? join(tempDir, 'interp_frames') : outFramesDir
 
     // 步骤4: 用 ffmpeg 合成视频
     window.webContents.send('sr:progress', 90, '合成视频...')
     const codecArgs = getCodecArgs(options.codec)
     await runCommand(ffmpegPath, [
       '-framerate', '30',
-      '-i', join(outFramesDir, 'frame_%08d.png'),
+      '-i', join(sourceFramesDir, 'frame_%08d.png'),
       '-i', options.inputPath,
       '-map', '0:v',
       '-map', '1:a?',

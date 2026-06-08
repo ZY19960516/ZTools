@@ -21,6 +21,12 @@ const DEPS = [
     isArchive: true
   },
   {
+    name: 'pdftoppm',
+    filename: 'poppler.zip',
+    url: 'https://github.com/oschwartz10612/poppler-windows/releases/download/v24.08.0-0/Release-24.08.0-0.zip',
+    isArchive: true
+  },
+  {
     name: 'realesrgan-ncnn-vulkan',
     filename: 'realesrgan.zip',
     url: 'https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesrgan-ncnn-vulkan-20220424-windows.zip',
@@ -93,7 +99,7 @@ function flattenFiles(dir) {
         const full = path.join(d, entry);
         if (fs.statSync(full).isDirectory()) {
           results.push(...find(full));
-        } else if (/\.(exe|dll|param|bin)$/i.test(entry)) {
+        } else if (/\.(exe|dll|param|bin|traineddata)$/i.test(entry)) {
           results.push(full);
         }
       }

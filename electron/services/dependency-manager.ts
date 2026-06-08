@@ -33,6 +33,14 @@ const DEPENDENCIES: DependencyInfo[] = [
     extractTo: ''
   },
   {
+    name: 'pdftoppm',
+    label: 'PDF 转换引擎',
+    url: 'https://github.com/oschwartz10612/poppler-windows/releases/download/v24.08.0-0/Release-24.08.0-0.zip',
+    filename: 'poppler.zip',
+    isArchive: true,
+    extractTo: ''
+  },
+  {
     name: 'yt-dlp',
     label: '视频下载引擎',
     url: 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe',
@@ -301,7 +309,7 @@ function flattenExtractedFiles(binDir: string) {
         const stat = statSync(fullPath)
         if (stat.isDirectory()) {
           results.push(...findExecutables(fullPath))
-        } else if (entry.endsWith('.exe') || entry.endsWith('.dll') || entry.endsWith('.param') || entry.endsWith('.bin')) {
+        } else if (entry.endsWith('.exe') || entry.endsWith('.dll') || entry.endsWith('.param') || entry.endsWith('.bin') || entry.endsWith('.traineddata')) {
           results.push(fullPath)
         }
       }

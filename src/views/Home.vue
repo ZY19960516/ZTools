@@ -1,25 +1,5 @@
 <template>
   <div class="home">
-    <!-- 依赖检测提示 -->
-    <div v-if="!depsReady && depsChecked" class="deps-banner">
-      <el-alert type="warning" :closable="false">
-        <template #title>
-          <div class="deps-alert-content">
-            <span>检测到缺少 {{ missingDeps.length }} 个运行组件，部分功能不可用</span>
-            <el-button type="primary" size="small" @click="downloadDeps" :loading="downloading">
-              一键下载全部组件
-            </el-button>
-          </div>
-        </template>
-      </el-alert>
-      <el-progress
-        v-if="downloading"
-        :percentage="downloadProgress"
-        :format="() => downloadStage"
-        style="margin-top: 8px"
-      />
-    </div>
-
     <div class="home-header">
       <h1>媒体工具箱</h1>
       <p>私人媒体工具箱 - 视频与图片处理</p>
@@ -45,17 +25,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
 
 const router = useRouter()
-const depsChecked = ref(false)
-const depsReady = ref(false)
-const missingDeps = ref<Array<{ name: string; label: string }>>([])
-const downloading = ref(false)
-const downloadProgress = ref(0)
-const downloadStage = ref('')
 
 const tools = [
   {
@@ -107,39 +79,6 @@ const tools = [
     shortcut: ''
   }
 ]
-
-onMounted(async () => {
-  try {
-    const result = await window.electronAPI.deps.check()
-    depsChecked.value = true
-    depsReady.value = result.allReady
-    missingDeps.value = result.missing
-  } catch {
-    depsChecked.value = true
-  }
-
-  window.electronAPI.deps.onProgress((data) => {
-    downloadProgress.value = Math.round(((data.current - 1) / data.total) * 100 + (data.progress / data.total))
-    downloadStage.value = `${data.label} - ${data.stage} (${data.current}/${data.total})`
-  })
-})
-
-async function downloadDeps() {
-  downloading.value = true
-  downloadProgress.value = 0
-  downloadStage.value = '准备下载...'
-
-  const result = await window.electronAPI.deps.downloadAll()
-  downloading.value = false
-
-  if (result.success) {
-    depsReady.value = true
-    missingDeps.value = []
-    ElMessage.success('所有组件下载完成！')
-  } else {
-    ElMessage.error(result.error || '下载失败')
-  }
-}
 </script>
 
 <style scoped lang="scss">
@@ -147,17 +86,6 @@ async function downloadDeps() {
   height: 100%;
   padding: 40px;
   overflow-y: auto;
-
-  .deps-banner {
-    margin-bottom: 24px;
-
-    .deps-alert-content {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      width: 100%;
-    }
-  }
 
   .home-header {
     text-align: center;

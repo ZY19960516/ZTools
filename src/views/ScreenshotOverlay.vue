@@ -9,13 +9,7 @@
       <div v-if="selected" class="toolbar">
         <el-button-group>
           <el-tooltip content="添加文字" placement="top" :show-after="300">
-            <el-button size="small" @click="addText"><el-icon><EditPen /></el-icon></el-button>
-          </el-tooltip>
-          <el-tooltip content="画矩形" placement="top" :show-after="300">
-            <el-button size="small" @click="addRect"><el-icon><FullScreen /></el-icon></el-button>
-          </el-tooltip>
-          <el-tooltip content="画箭头" placement="top" :show-after="300">
-            <el-button size="small" @click="addArrow"><el-icon><Right /></el-icon></el-button>
+            <el-button size="small" @click="addText"><span class="text-tool-icon">T</span></el-button>
           </el-tooltip>
           <el-tooltip content="马赛克" placement="top" :show-after="300">
             <el-button size="small" @click="addMosaic"><el-icon><Grid /></el-icon></el-button>
@@ -24,7 +18,7 @@
             <el-button size="small" @click="performOcr" :loading="ocrLoading"><el-icon><Document /></el-icon></el-button>
           </el-tooltip>
           <el-tooltip content="固定到桌面" placement="top" :show-after="300">
-            <el-button size="small" type="success" @click="pinToDesktop"><el-icon><Paperclip /></el-icon></el-button>
+            <el-button size="small" type="success" @click="pinToDesktop"><span class="pin-tool-icon"></span></el-button>
           </el-tooltip>
           <el-tooltip content="复制到剪贴板" placement="top" :show-after="300">
             <el-button size="small" type="primary" @click="saveScreenshot"><el-icon><Check /></el-icon></el-button>
@@ -272,36 +266,6 @@ function cancelText() {
   textContent.value = ''
 }
 
-function addRect() {
-  const canvas = canvasRef.value!
-  const ctx = canvas.getContext('2d')!
-  const x = Math.min(startX.value, endX.value)
-  const y = Math.min(startY.value, endY.value)
-  const w = Math.abs(endX.value - startX.value)
-  const h = Math.abs(endY.value - startY.value)
-  ctx.strokeStyle = '#ff0000'
-  ctx.lineWidth = 2
-  ctx.strokeRect(x, y, w, h)
-}
-
-function addArrow() {
-  const canvas = canvasRef.value!
-  const ctx = canvas.getContext('2d')!
-  const x = Math.min(startX.value, endX.value)
-  const y = Math.min(startY.value, endY.value) + Math.abs(endY.value - startY.value) / 2
-  const ex = Math.max(startX.value, endX.value)
-  ctx.strokeStyle = '#ff0000'
-  ctx.lineWidth = 2
-  ctx.beginPath()
-  ctx.moveTo(x, y)
-  ctx.lineTo(ex, y)
-  const headLen = 10
-  ctx.lineTo(ex - headLen, y - headLen)
-  ctx.moveTo(ex, y)
-  ctx.lineTo(ex - headLen, y + headLen)
-  ctx.stroke()
-}
-
 function addMosaic() {
   const canvas = canvasRef.value!
   const ctx = canvas.getContext('2d')!
@@ -348,6 +312,50 @@ function addMosaic() {
   border: 2px solid #409eff;
   background: transparent;
   z-index: 10;
+
+  .text-tool-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid currentColor;
+    border-radius: 2px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .pin-tool-icon {
+    position: relative;
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 5px;
+      top: 1px;
+      width: 6px;
+      height: 8px;
+      border: 1.5px solid currentColor;
+      border-radius: 4px 4px 2px 2px;
+      transform: rotate(45deg);
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 7px;
+      top: 8px;
+      width: 1.5px;
+      height: 7px;
+      background: currentColor;
+      transform: rotate(45deg);
+      transform-origin: top center;
+    }
+  }
 
   .toolbar {
     position: absolute;

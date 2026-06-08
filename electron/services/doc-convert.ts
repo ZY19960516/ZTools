@@ -73,52 +73,36 @@ export function registerDocConvertHandlers(ipcMain: IpcMain) {
         mkdirSync(outputDir, { recursive: true })
       }
 
-      const ffmpegPath = getBinPath('ffmpeg')
+      const pdftoppmPath = getBinPath('pdftoppm')
       const parsed = parse(pdfPath)
       const ext = options.format || 'png'
       const dpi = options.dpi || 150
 
-      // sharp 不支持 PDF 输入，使用 ffmpeg 将 PDF 转为图片
-      // ffmpeg 内置的 PDF 解码器可以逐页导出
-      if (!existsSync(ffmpegPath)) {
-        return { success: false, error: '缺少视频处理器(ffmpeg)，请先在首页下载依赖' }
+      if (!existsSync(pdftoppmPath)) {
+        return { success: false, error: '安装包缺少内置 PDF 转换引擎，请使用新版安装包重新安装' }
       }
 
-      // 先用 ffmpeg 获取页数（通过尝试转换来确定）
-      // ffmpeg 对 PDF 的支持：每页作为一帧
-      const outputPattern = join(outputDir, `${parsed.name}_第%d页.${ext}`)
+      const outputPrefix = join(outputDir, `${parsed.name}_第`)
 
       await new Promise<void>((resolve, reject) => {
-        const args = [
-          '-i', pdfPath,
-          '-vf', `scale=iw*${dpi}/72:ih*${dpi}/72`,
-        ]
+        const args = ['-r', dpi.toString()]
+        args.push(ext === 'jpg' ? '-jpeg' : '-png')
+        args.push(pdfPath, outputPrefix)
 
-        if (ext === 'jpg') {
-          args.push('-q:v', '2')
-        }
-
-        args.push('-y', outputPattern)
-
-        const proc = spawn(ffmpegPath, args)
+        const proc = spawn(pdftoppmPath, args)
         let stderr = ''
         proc.stderr.on('data', (data: Buffer) => {
           stderr += data.toString()
-          // 解析进度
-          const match = data.toString().match(/frame=\s*(\d+)/)
-          if (match) {
-            sender.webContents.send('doc:progress', 50, `导出第 ${match[1]} 页...`)
-          }
         })
         proc.on('close', (code) => {
           if (code === 0) resolve()
-          else reject(new Error(`转换失败: ${stderr.slice(-200)}`))
+          else reject(new Error(`转换失败: ${stderr.slice(-300) || `pdftoppm 退出码: ${code}`}`))
         })
         proc.on('error', reject)
       })
 
       // 统计输出了多少页
-      const outputFiles = readdirSync(outputDir).filter(f => f.startsWith(parsed.name) && f.endsWith(`.${ext}`))
+      const outputFiles = readdirSync(outputDir).filter(f => f.startsWith(`${parsed.name}_第`) && f.endsWith(`.${ext}`))
       sender.webContents.send('doc:progress', 100, '完成')
 
       return { success: true, pageCount: outputFiles.length }
@@ -133,26 +117,28 @@ export function registerDocConvertHandlers(ipcMain: IpcMain) {
 
     try {
       const { createWorker } = require('tesseract.js')
-      const ffmpegPath = getBinPath('ffmpeg')
+      const pdftoppmPath = getBinPath('pdftoppm')
 
-      if (!existsSync(ffmpegPath)) {
-        return { success: false, error: '缺少视频处理器(ffmpeg)，请先在首页下载依赖' }
+      if (!existsSync(pdftoppmPath)) {
+        return { success: false, error: '安装包缺少内置 PDF 转换引擎，请使用新版安装包重新安装' }
       }
 
       sender.webContents.send('doc:progress', 5, '读取PDF...')
 
-      // 用 ffmpeg 将 PDF 逐页转为 PNG，再 OCR
+      // 用 Poppler 将 PDF 逐页转为 PNG，再 OCR
       const { tmpdir } = require('os')
       const tempDir = mkdtempSync(join(tmpdir(), 'media-toolbox-pdf-'))
-      const parsed = parse(pdfPath)
 
       await new Promise<void>((resolve, reject) => {
-        const proc = spawn(ffmpegPath, [
-          '-i', pdfPath,
-          '-vf', 'scale=iw*2:ih*2',
-          '-y', join(tempDir, 'page_%04d.png')
+        const proc = spawn(pdftoppmPath, [
+          '-r', '144',
+          '-png',
+          pdfPath,
+          join(tempDir, 'page')
         ])
-        proc.on('close', (code) => code === 0 ? resolve() : reject(new Error('PDF拆页失败')))
+        let stderr = ''
+        proc.stderr.on('data', (data: Buffer) => { stderr += data.toString() })
+        proc.on('close', (code) => code === 0 ? resolve() : reject(new Error(`PDF拆页失败: ${stderr.slice(-300) || `pdftoppm 退出码: ${code}`}`)))
         proc.on('error', reject)
       })
 
