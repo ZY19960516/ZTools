@@ -83,7 +83,7 @@ export function registerSuperResolutionHandlers(ipcMain: IpcMain) {
 async function processImage(
   window: BrowserWindow,
   realesrganPath: string,
-  modelDir: string,
+  binDir: string,
   options: SuperResolutionOptions
 ): Promise<{ success: boolean; error?: string; outputPath?: string }> {
   return new Promise((resolve) => {
@@ -91,15 +91,10 @@ async function processImage(
       '-i', options.inputPath,
       '-o', options.outputPath,
       '-s', options.scale.toString(),
-      '-n', options.model,
-      '-m', modelDir
+      '-n', options.model
     ]
 
-    if (options.denoise >= 0) {
-      // realesrgan 不直接支持 denoise 参数，但 anime 模型可选
-    }
-
-    currentProcess = spawn(realesrganPath, args, { cwd: modelDir })
+    currentProcess = spawn(realesrganPath, args, { cwd: binDir })
 
     let stderr = ''
     currentProcess.stderr?.on('data', (data) => {
@@ -131,7 +126,7 @@ async function processVideo(
   window: BrowserWindow,
   realesrganPath: string,
   ffmpegPath: string,
-  modelDir: string,
+  binDir: string,
   options: SuperResolutionOptions
 ): Promise<{ success: boolean; error?: string; outputPath?: string }> {
   const { tmpdir } = await import('os')
@@ -163,11 +158,10 @@ async function processVideo(
         '-o', outFramesDir,
         '-s', options.scale.toString(),
         '-n', options.model,
-        '-m', modelDir,
         '-f', 'png'
       ]
 
-      currentProcess = spawn(realesrganPath, args, { cwd: modelDir })
+      currentProcess = spawn(realesrganPath, args, { cwd: binDir })
 
       currentProcess.stderr?.on('data', (data) => {
         const match = data.toString().match(/(\d+\.\d+)%/)
