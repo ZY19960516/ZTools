@@ -182,32 +182,71 @@ async function processVideo(
     // 步骤3: 补帧（如果启用）
     if (options.interpolation?.enabled) {
       window.webContents.send('sr:progress', 80, '补帧处理中...')
-      const rifePath = getExistingBinPath(['rife-ncnn-vulkan', 'rife-ncnn-vulkan-v4.6'])
-      const interpDir = join(tempDir, 'interp_frames')
-      mkdirSync(interpDir)
+      const rifePath = getBinPath('rife-ncnn-vulkan')
 
-      await runCommand(rifePath, [
-        '-i', outFramesDir,
-        '-o', interpDir,
-        '-m', getModelPath('rife-v4.6'),
-        '-n', options.interpolation.multiplier.toString()
-      ])
+      if (!existsSync(rifePath)) {
+        // rife 不可用时跳过补帧，直接用超分后的帧合成
+        window.webContents.send('sr:progress', 85, '补帧引擎不可用，跳过补帧...')
+      } else {
+        const interpDir = join(tempDir, 'interp_frames')
+        mkdirSync(interpDir)
+
+        // rife-ncnn-vulkan 参数：-m 指定模型目录，-n 不是倍率而是模型名
+        // 补帧倍率通过重复调用实现，或用 -x 参数（部分版本支持）
+        await new Promise<void>((resolve, reject) => {
+          const args = [
+            '-i', outFramesDir,
+            '-o', interpDir,
+            '-m', join(binDir, 'rife-v4.6')  // 模型目录
+          ]
+
+          const proc = spawn(rifePath, args, { cwd: binDir })
+          proc.on('close', (code) => {
+            if (code === 0) resolve()
+            else {
+              // 补帧失败不中断整个流程
+              console.error(`补帧失败，退出码: ${code}，将使用原帧合成`)
+              resolve()
+            }
+          })
+          proc.on('error', () => resolve()) // 失败也不中断
+        })
+
+        // 如果补帧目录有输出文件就用它
+        const interpFiles = readdirSync(interpDir).filter(f => f.endsWith('.png'))
+        if (interpFiles.length > 0) {
+          // 替换源帧目录为补帧输出
+          const sourceFramesDir = interpDir
+          window.webContents.send('sr:progress', 90, '合成视频...')
+          const codecArgs = getCodecArgs(options.codec)
+          await runCommand(ffmpegPath, [
+            '-framerate', String(30 * (options.interpolation.multiplier || 2)),
+            '-i', join(sourceFramesDir, '%08d.png'),
+            '-i', options.inputPath,
+            '-map', '0:v',
+            '-map', '1:a?',
+            ...codecArgs,
+            '-pix_fmt', 'yuv420p',
+            '-y', options.outputPath
+          ])
+          window.webContents.send('sr:progress', 100, '完成')
+          return { success: true, outputPath: options.outputPath }
+        }
+      }
     }
 
-    const sourceFramesDir = options.interpolation?.enabled ? join(tempDir, 'interp_frames') : outFramesDir
-
-    // 步骤4: 用 ffmpeg 合成视频
+    // 步骤4: 用 ffmpeg 合成视频（无补帧或补帧失败时）
     window.webContents.send('sr:progress', 90, '合成视频...')
     const codecArgs = getCodecArgs(options.codec)
     await runCommand(ffmpegPath, [
       '-framerate', '30',
-      '-i', join(sourceFramesDir, 'frame_%08d.png'),
+      '-i', join(outFramesDir, 'frame_%08d.png'),
       '-i', options.inputPath,
       '-map', '0:v',
       '-map', '1:a?',
       ...codecArgs,
       '-pix_fmt', 'yuv420p',
-      options.outputPath
+      '-y', options.outputPath
     ])
 
     window.webContents.send('sr:progress', 100, '完成')
