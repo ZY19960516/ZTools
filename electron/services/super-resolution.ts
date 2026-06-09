@@ -152,6 +152,11 @@ async function processVideo(
 
     // 步骤2: realesrgan 批量处理帧
     window.webContents.send('sr:progress', 20, '超分辨率处理中...')
+
+    // 统计总帧数用于计算进度
+    const totalFrames = readdirSync(framesDir).filter(f => f.endsWith('.png')).length
+    let processedFrames = 0
+
     await new Promise<void>((resolve, reject) => {
       const args = [
         '-i', framesDir,
@@ -163,11 +168,23 @@ async function processVideo(
 
       currentProcess = spawn(realesrganPath, args, { cwd: binDir })
 
+      let lastOutput = ''
+      currentProcess.stdout?.on('data', (data) => {
+        lastOutput += data.toString()
+      })
+
       currentProcess.stderr?.on('data', (data) => {
-        const match = data.toString().match(/(\d+\.\d+)%/)
-        if (match) {
-          const progress = 20 + parseFloat(match[1]) * 0.6
-          window.webContents.send('sr:progress', progress, '超分辨率处理中...')
+        const str = data.toString()
+        // realesrgan 目录模式下每帧完成会输出文件名或 100%
+        // 统计 100.00% 出现次数来确定已完成帧数
+        const completes = str.split('100.00%').length - 1
+        if (completes > 0) {
+          processedFrames += completes
+        }
+        // 基于已完成帧数计算整体进度（20%-80%区间）
+        if (totalFrames > 0) {
+          const progress = 20 + (processedFrames / totalFrames) * 60
+          window.webContents.send('sr:progress', Math.min(progress, 80), `超分辨率处理中 (${processedFrames}/${totalFrames})`)
         }
       })
 
