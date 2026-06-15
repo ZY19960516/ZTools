@@ -7,6 +7,7 @@ import { registerImageCompressHandlers } from './services/image-compress'
 import { registerWatermarkHandlers } from './services/watermark-remove'
 import { registerDependencyHandlers } from './services/dependency-manager'
 import { registerDocConvertHandlers } from './services/doc-convert'
+import { registerAppCommonHandlers } from './services/app-common'
 import { getBinPath } from './services/bin-path'
 
 let mainWindow: BrowserWindow | null = null
@@ -152,6 +153,7 @@ app.whenReady().then(() => {
   registerWatermarkHandlers(ipcMain)
   registerDependencyHandlers(ipcMain)
   registerDocConvertHandlers(ipcMain)
+  registerAppCommonHandlers(ipcMain)
 
   ipcMain.on('screenshot:close', () => {
     if (screenshotWindow) {

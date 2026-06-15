@@ -79,6 +79,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
     openExternal: (url: string) => ipcRenderer.invoke('app:open-external', url),
     selectFile: (options: any) => ipcRenderer.invoke('app:select-file', options),
     selectDirectory: () => ipcRenderer.invoke('app:select-directory'),
-    showSaveDialog: (options: any) => ipcRenderer.invoke('app:show-save-dialog', options)
+    showSaveDialog: (options: any) => ipcRenderer.invoke('app:show-save-dialog', options),
+    saveDataUrl: (dataUrl: string, filePath: string) => ipcRenderer.invoke('app:save-dataurl', dataUrl, filePath),
+    readImageDataUrl: (filePath: string) => ipcRenderer.invoke('app:read-image-dataurl', filePath)
   }
 })
