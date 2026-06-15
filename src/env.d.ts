@@ -46,6 +46,14 @@ interface Window {
       pdfToWord: (pdfPath: string, outputPath: string) => Promise<{ success: boolean; error?: string; outputPath?: string }>
       onProgress: (callback: (progress: number, stage: string) => void) => void
     }
+    audioSeparation: {
+      separate: (filePath: string, options: any) => Promise<{ success: boolean; outputs?: string[]; error?: string }>
+      cancel: () => void
+      onProgress: (callback: (progress: number, stage: string) => void) => void
+    }
+    colorTool: {
+      extractFromImage: (filePath: string, count?: number) => Promise<{ success: boolean; colors?: string[]; error?: string }>
+    }
     deps: {
       check: () => Promise<{ allReady: boolean; missing: Array<{ name: string; label: string }>; installed: Array<{ name: string; label: string }> }>
       downloadAll: () => Promise<{ success: boolean; error?: string; message?: string }>
@@ -58,6 +66,8 @@ interface Window {
       selectFile: (options?: any) => Promise<string[] | null>
       selectDirectory: () => Promise<string | null>
       showSaveDialog: (options?: any) => Promise<string | null>
+      saveDataUrl: (dataUrl: string, filePath: string) => Promise<{ success: boolean; filePath?: string; error?: string }>
+      readImageDataUrl: (filePath: string) => Promise<{ success: boolean; dataUrl?: string; error?: string }>
     }
   }
 }

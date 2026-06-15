@@ -39,6 +39,21 @@ const router = createRouter({
       component: () => import('@/views/DocConvert.vue')
     },
     {
+      path: '/qrcode',
+      name: 'qrcode',
+      component: () => import('@/views/QrCode.vue')
+    },
+    {
+      path: '/audio-separation',
+      name: 'audio-separation',
+      component: () => import('@/views/AudioSeparation.vue')
+    },
+    {
+      path: '/color-tool',
+      name: 'color-tool',
+      component: () => import('@/views/ColorTool.vue')
+    },
+    {
       path: '/screenshot-overlay',
       name: 'screenshot-overlay',
       component: () => import('@/views/ScreenshotOverlay.vue')

@@ -63,6 +63,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
     }
   },
 
+  // 人声分离
+  audioSeparation: {
+    separate: (filePath: string, options: any) => ipcRenderer.invoke('audio:separate', filePath, options),
+    cancel: () => ipcRenderer.send('audio:cancel'),
+    onProgress: (callback: (progress: number, stage: string) => void) => {
+      ipcRenderer.on('audio:progress', (_event, progress, stage) => callback(progress, stage))
+    }
+  },
+
+  // 颜色工具
+  colorTool: {
+    extractFromImage: (filePath: string, count?: number) => ipcRenderer.invoke('color:extract-from-image', filePath, count)
+  },
+
   // 依赖管理
   deps: {
     check: () => ipcRenderer.invoke('deps:check'),

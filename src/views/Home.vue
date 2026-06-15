@@ -77,6 +77,30 @@ const tools = [
     color: '#8e44ad',
     route: '/doc-convert',
     shortcut: ''
+  },
+  {
+    name: '二维码生成',
+    description: '输入网址或文本生成二维码，支持 Logo、容错和尺寸调节',
+    icon: 'Grid',
+    color: '#13c2c2',
+    route: '/qrcode',
+    shortcut: ''
+  },
+  {
+    name: '人声分离',
+    description: 'ffmpeg 人声/伴奏分离（karaoke 中置消除），支持音频与视频',
+    icon: 'Headset',
+    color: '#eb2f96',
+    route: '/audio-separation',
+    shortcut: ''
+  },
+  {
+    name: '颜色工具',
+    description: '拾色器、HEX/RGB/HSL 格式转换、调色板生成',
+    icon: 'Brush',
+    color: '#722ed1',
+    route: '/color-tool',
+    shortcut: ''
   }
 ]
 </script>

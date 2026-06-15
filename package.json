@@ -24,6 +24,7 @@
     "opencv-wasm": "^4.3.0-10",
     "pdfkit": "^0.18.0",
     "pinia": "^2.1.7",
+    "qrcode": "^1.5.4",
     "sharp": "^0.33.2",
     "tesseract.js": "^5.0.4",
     "vue": "^3.4.21",
@@ -32,6 +33,7 @@
   "devDependencies": {
     "@types/node": "^20.11.16",
     "@types/pdfkit": "^0.17.6",
+    "@types/qrcode": "^1.5.6",
     "@vitejs/plugin-vue": "^5.0.4",
     "electron": "^28.2.1",
     "electron-builder": "^24.13.3",
