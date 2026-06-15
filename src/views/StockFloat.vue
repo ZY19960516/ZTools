@@ -45,7 +45,7 @@ async function refresh() {
     quotes.value = []
     return
   }
-  const result = await window.electronAPI.stock.quote(watchlist.value)
+  const result = await window.electronAPI.stock.quote([...watchlist.value])
   if (result.success && result.quotes) {
     quotes.value = watchlist.value
       .map(code => result.quotes!.find(q => q.code === code))

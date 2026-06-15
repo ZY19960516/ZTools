@@ -89,7 +89,7 @@ async function refresh() {
   }
   loading.value = true
   try {
-    const result = await window.electronAPI.stock.quote(watchlist.value)
+    const result = await window.electronAPI.stock.quote([...watchlist.value])
     if (result.success && result.quotes) {
       // 按自选顺序排列
       quotes.value = watchlist.value
@@ -113,13 +113,13 @@ async function addStock() {
   }
   watchlist.value.push(code)
   newCode.value = ''
-  await window.electronAPI.stock.saveWatchlist(watchlist.value)
+  await window.electronAPI.stock.saveWatchlist([...watchlist.value])
   await refresh()
 }
 
 async function removeStock(code: string) {
   watchlist.value = watchlist.value.filter(c => c !== code)
-  await window.electronAPI.stock.saveWatchlist(watchlist.value)
+  await window.electronAPI.stock.saveWatchlist([...watchlist.value])
   await refresh()
 }
 
