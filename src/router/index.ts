@@ -54,6 +54,16 @@ const router = createRouter({
       component: () => import('@/views/ColorTool.vue')
     },
     {
+      path: '/stock-watch',
+      name: 'stock-watch',
+      component: () => import('@/views/StockWatch.vue')
+    },
+    {
+      path: '/stock-float',
+      name: 'stock-float',
+      component: () => import('@/views/StockFloat.vue')
+    },
+    {
       path: '/screenshot-overlay',
       name: 'screenshot-overlay',
       component: () => import('@/views/ScreenshotOverlay.vue')

@@ -101,6 +101,14 @@ const tools = [
     color: '#722ed1',
     route: '/color-tool',
     shortcut: ''
+  },
+  {
+    name: '股票自选',
+    description: '自选股实时行情，桌面悬浮窗显示价格和涨跌幅',
+    icon: 'TrendCharts',
+    color: '#fa541c',
+    route: '/stock-watch',
+    shortcut: ''
   }
 ]
 </script>

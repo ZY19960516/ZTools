@@ -54,6 +54,14 @@ interface Window {
     colorTool: {
       extractFromImage: (filePath: string, count?: number) => Promise<{ success: boolean; colors?: string[]; error?: string }>
     }
+    stock: {
+      quote: (codes: string[]) => Promise<{ success: boolean; quotes?: Array<{ code: string; name: string; price: number; changePercent: number; changeAmount: number }>; error?: string }>
+      getWatchlist: () => Promise<{ success: boolean; codes: string[]; error?: string }>
+      saveWatchlist: (codes: string[]) => Promise<{ success: boolean; error?: string }>
+      openFloat: () => Promise<{ success: boolean; error?: string }>
+      closeFloat: () => void
+      onWatchlistChanged: (callback: (codes: string[]) => void) => void
+    }
     deps: {
       check: () => Promise<{ allReady: boolean; missing: Array<{ name: string; label: string }>; installed: Array<{ name: string; label: string }> }>
       downloadAll: () => Promise<{ success: boolean; error?: string; message?: string }>

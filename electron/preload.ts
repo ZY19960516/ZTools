@@ -77,6 +77,18 @@ contextBridge.exposeInMainWorld('electronAPI', {
     extractFromImage: (filePath: string, count?: number) => ipcRenderer.invoke('color:extract-from-image', filePath, count)
   },
 
+  // 股票
+  stock: {
+    quote: (codes: string[]) => ipcRenderer.invoke('stock:quote', codes),
+    getWatchlist: () => ipcRenderer.invoke('stock:get-watchlist'),
+    saveWatchlist: (codes: string[]) => ipcRenderer.invoke('stock:save-watchlist', codes),
+    openFloat: () => ipcRenderer.invoke('stock:open-float'),
+    closeFloat: () => ipcRenderer.send('stock:close-float'),
+    onWatchlistChanged: (callback: (codes: string[]) => void) => {
+      ipcRenderer.on('stock:watchlist-changed', (_event, codes) => callback(codes))
+    }
+  },
+
   // 依赖管理
   deps: {
     check: () => ipcRenderer.invoke('deps:check'),

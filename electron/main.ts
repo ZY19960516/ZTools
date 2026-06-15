@@ -10,6 +10,7 @@ import { registerDocConvertHandlers } from './services/doc-convert'
 import { registerAppCommonHandlers } from './services/app-common'
 import { registerAudioSeparationHandlers } from './services/audio-separation'
 import { registerColorExtractHandlers } from './services/color-extract'
+import { registerStockHandlers } from './services/stock'
 import { getBinPath } from './services/bin-path'
 
 let mainWindow: BrowserWindow | null = null
@@ -158,6 +159,7 @@ app.whenReady().then(() => {
   registerAppCommonHandlers(ipcMain)
   registerAudioSeparationHandlers(ipcMain)
   registerColorExtractHandlers(ipcMain)
+  registerStockHandlers(ipcMain)
 
   ipcMain.on('screenshot:close', () => {
     if (screenshotWindow) {
