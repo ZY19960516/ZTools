@@ -8,3 +8,10 @@ resources/models/
 .DS_Store
 Thumbs.db
 *.traineddata
+
+# TypeScript 编译产物（vue-tsc -b 会在源码树生成，不应提交）
+electron/**/*.js
+electron/**/*.d.ts
+vite.config.js
+vite.config.d.ts
+*.tsbuildinfo
