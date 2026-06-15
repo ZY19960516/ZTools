@@ -44,8 +44,6 @@
             ref="canvasRef"
             class="edit-canvas"
             @mousedown="startDraw"
-            @mousemove="onDraw"
-            @mouseup="endDraw"
           />
           <div
             v-for="(region, idx) in regions"
@@ -130,7 +128,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, nextTick, watch } from 'vue'
+import { ref, nextTick, watch, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { Close } from '@element-plus/icons-vue'
@@ -220,22 +218,29 @@ function drawImageOnCanvas(dataUrl: string) {
   img.src = dataUrl
 }
 
+// 计算鼠标相对画布的坐标，并限制在画布范围内（避免在画布外释放时坐标越界）
+function getCanvasPos(e: MouseEvent) {
+  const canvas = canvasRef.value!
+  const rect = canvas.getBoundingClientRect()
+  const x = Math.max(0, Math.min(e.clientX - rect.left, canvas.width))
+  const y = Math.max(0, Math.min(e.clientY - rect.top, canvas.height))
+  return { x, y }
+}
+
 function startDraw(e: MouseEvent) {
-  const rect = canvasRef.value!.getBoundingClientRect()
+  if (!canvasRef.value) return
   drawing.value = true
-  drawStart.value = {
-    x: e.clientX - rect.left,
-    y: e.clientY - rect.top
-  }
+  drawStart.value = getCanvasPos(e)
+  // 在 window 上监听移动与释放：即使鼠标移出画布、在画布外松手也能正常结束框选
+  window.addEventListener('mousemove', onDraw)
+  window.addEventListener('mouseup', endDraw)
 }
 
 function onDraw(e: MouseEvent) {
   if (!drawing.value || !canvasRef.value) return
   const canvas = canvasRef.value
   const ctx = canvas.getContext('2d')!
-  const rect = canvas.getBoundingClientRect()
-  const currentX = e.clientX - rect.left
-  const currentY = e.clientY - rect.top
+  const { x: currentX, y: currentY } = getCanvasPos(e)
 
   // 重绘画布
   if (imageEl) {
@@ -261,12 +266,14 @@ function onDraw(e: MouseEvent) {
 }
 
 function endDraw(e: MouseEvent) {
+  // 无论是否在画布上释放，都要解绑 window 监听，避免框选一直粘着鼠标
+  window.removeEventListener('mousemove', onDraw)
+  window.removeEventListener('mouseup', endDraw)
+
   if (!drawing.value || !canvasRef.value) return
   drawing.value = false
 
-  const rect = canvasRef.value.getBoundingClientRect()
-  const endX = e.clientX - rect.left
-  const endY = e.clientY - rect.top
+  const { x: endX, y: endY } = getCanvasPos(e)
 
   const x = Math.min(drawStart.value.x, endX) / canvasScale
   const y = Math.min(drawStart.value.y, endY) / canvasScale
@@ -281,6 +288,8 @@ function endDraw(e: MouseEvent) {
       height: Math.round(height)
     })
   }
+  // 提交后重绘，把临时蓝色选框换成正式区域描边
+  redrawCanvas()
 }
 
 function getRegionStyle(region: { x: number; y: number; width: number; height: number }) {
@@ -352,6 +361,12 @@ function cancelProcess() {
   window.electronAPI.watermarkRemove.cancel()
   processing.value = false
 }
+
+// 组件卸载时清理可能残留的 window 监听，避免内存泄漏
+onUnmounted(() => {
+  window.removeEventListener('mousemove', onDraw)
+  window.removeEventListener('mouseup', endDraw)
+})
 </script>
 
 <style scoped lang="scss">
