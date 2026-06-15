@@ -65,6 +65,11 @@ import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
+// 把 reactive 数组转为纯数组，避免 Proxy 无法被 IPC 结构化克隆
+function plain(arr: string[]): string[] {
+  return arr.map(String)
+}
+
 const router = useRouter()
 const watchlist = ref<string[]>([])
 const quotes = ref<Array<{ code: string; name: string; price: number; changePercent: number; changeAmount: number }>>([])
@@ -89,7 +94,7 @@ async function refresh() {
   }
   loading.value = true
   try {
-    const result = await window.electronAPI.stock.quote([...watchlist.value])
+    const result = await window.electronAPI.stock.quote(plain(watchlist.value))
     if (result.success && result.quotes) {
       // 按自选顺序排列
       quotes.value = watchlist.value
@@ -113,13 +118,13 @@ async function addStock() {
   }
   watchlist.value.push(code)
   newCode.value = ''
-  await window.electronAPI.stock.saveWatchlist([...watchlist.value])
+  await window.electronAPI.stock.saveWatchlist(plain(watchlist.value))
   await refresh()
 }
 
 async function removeStock(code: string) {
   watchlist.value = watchlist.value.filter(c => c !== code)
-  await window.electronAPI.stock.saveWatchlist([...watchlist.value])
+  await window.electronAPI.stock.saveWatchlist(plain(watchlist.value))
   await refresh()
 }
 
