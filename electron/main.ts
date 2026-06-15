@@ -80,6 +80,13 @@ function createMenu() {
   Menu.setApplicationMenu(menu)
 }
 
+function getIconPath(): string {
+  // 开发模式从项目 build 目录读，打包后从 resources 读
+  return app.isPackaged
+    ? join(process.resourcesPath, 'icon.ico')
+    : join(app.getAppPath(), 'build', 'icon.ico')
+}
+
 function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
@@ -87,6 +94,7 @@ function createMainWindow() {
     minWidth: 900,
     minHeight: 600,
     title: '媒体工具箱',
+    icon: getIconPath(),
     webPreferences: {
       preload: join(__dirname, 'preload.js'),
       contextIsolation: true,

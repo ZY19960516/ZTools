@@ -20,6 +20,8 @@ extraResources:
     to: models
     filter:
       - "**/*"
+  - from: build/icon.ico
+    to: icon.ico
 
 win:
   target:

@@ -11,8 +11,8 @@
     "preelectron:build": "node scripts/download-deps.js",
     "preelectron:build:win": "node scripts/download-deps.js",
     "electron:dev": "vite --mode electron",
-    "electron:build": "vite build && electron-builder",
-    "electron:build:win": "vite build && electron-builder --win",
+    "electron:build": "node scripts/generate-icon.js && vite build && electron-builder",
+    "electron:build:win": "node scripts/generate-icon.js && vite build && electron-builder --win",
     "postinstall": "node scripts/download-deps.js",
     "test": "vitest run",
     "test:watch": "vitest"
