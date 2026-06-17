@@ -57,7 +57,7 @@ const tools = [
   {
     name: '图片压缩',
     description: '批量压缩图片，支持多种格式和质量调节',
-    icon: 'Compress',
+    icon: 'Box',
     color: '#f56c6c',
     route: '/image-compress',
     shortcut: ''
