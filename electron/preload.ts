@@ -74,7 +74,13 @@ contextBridge.exposeInMainWorld('electronAPI', {
 
   // 颜色工具
   colorTool: {
-    extractFromImage: (filePath: string, count?: number) => ipcRenderer.invoke('color:extract-from-image', filePath, count)
+    extractFromImage: (filePath: string, count?: number) => ipcRenderer.invoke('color:extract-from-image', filePath, count),
+    openPicker: () => ipcRenderer.invoke('color:open-picker'),
+    pickerResult: (hex: string) => ipcRenderer.send('color:picker-result', hex),
+    pickerCancel: () => ipcRenderer.send('color:picker-cancel'),
+    onPickerImage: (callback: (dataUrl: string) => void) => {
+      ipcRenderer.on('color:picker-image', (_event, dataUrl) => callback(dataUrl))
+    }
   },
 
   // 股票

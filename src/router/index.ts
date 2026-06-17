@@ -64,6 +64,11 @@ const router = createRouter({
       component: () => import('@/views/StockFloat.vue')
     },
     {
+      path: '/color-pick-overlay',
+      name: 'color-pick-overlay',
+      component: () => import('@/views/ColorPickOverlay.vue')
+    },
+    {
       path: '/screenshot-overlay',
       name: 'screenshot-overlay',
       component: () => import('@/views/ScreenshotOverlay.vue')

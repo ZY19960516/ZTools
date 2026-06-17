@@ -116,8 +116,22 @@ function onManualInput(value: string) {
 }
 
 async function pickFromScreen() {
+  // 优先使用全屏取色（可取整个桌面任意位置）
+  try {
+    const result = await window.electronAPI.colorTool.openPicker()
+    if (result.success && result.hex) {
+      currentHex.value = result.hex.toUpperCase()
+      return
+    }
+    if (result.canceled) return
+    // openPicker 失败则降级到窗口内 EyeDropper
+  } catch {
+    // 忽略，走降级
+  }
+
+  // 降级：浏览器原生 EyeDropper（仅限窗口内）
   if (!('EyeDropper' in window)) {
-    ElMessage.warning('当前环境不支持屏幕取色，请使用控件取色')
+    ElMessage.warning('当前环境不支持屏幕取色')
     return
   }
   try {

@@ -11,6 +11,7 @@ import { registerAppCommonHandlers } from './services/app-common'
 import { registerAudioSeparationHandlers } from './services/audio-separation'
 import { registerColorExtractHandlers } from './services/color-extract'
 import { registerStockHandlers } from './services/stock'
+import { registerColorPickerHandlers } from './services/color-picker'
 import { getBinPath } from './services/bin-path'
 
 let mainWindow: BrowserWindow | null = null
@@ -168,6 +169,7 @@ app.whenReady().then(() => {
   registerAudioSeparationHandlers(ipcMain)
   registerColorExtractHandlers(ipcMain)
   registerStockHandlers(ipcMain)
+  registerColorPickerHandlers(ipcMain)
 
   ipcMain.on('screenshot:close', () => {
     if (screenshotWindow) {
