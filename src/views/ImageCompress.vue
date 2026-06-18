@@ -183,7 +183,7 @@ const form = reactive({
 const totalOriginalSize = computed(() => files.value.reduce((sum, f) => sum + f.size, 0))
 const totalCompressedSize = computed(() => files.value.reduce((sum, f) => sum + (f.compressedSize || f.size), 0))
 
-window.electronAPI.imageCompress.onProgress((current, total) => {
+window.electronAPI.imageCompress.onProgress((current, _total) => {
   processedCount.value = current
 })
 

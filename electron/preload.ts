@@ -76,11 +76,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   colorTool: {
     extractFromImage: (filePath: string, count?: number) => ipcRenderer.invoke('color:extract-from-image', filePath, count),
     openPicker: () => ipcRenderer.invoke('color:open-picker'),
+    getPickerImage: () => ipcRenderer.invoke('color:get-picker-image'),
     pickerResult: (hex: string) => ipcRenderer.send('color:picker-result', hex),
-    pickerCancel: () => ipcRenderer.send('color:picker-cancel'),
-    onPickerImage: (callback: (dataUrl: string) => void) => {
-      ipcRenderer.on('color:picker-image', (_event, dataUrl) => callback(dataUrl))
-    }
+    pickerCancel: () => ipcRenderer.send('color:picker-cancel')
   },
 
   // 股票

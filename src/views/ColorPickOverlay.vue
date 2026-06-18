@@ -95,24 +95,33 @@ function onKeydown(e: KeyboardEvent) {
   if (e.key === 'Escape') onCancel()
 }
 
-onMounted(() => {
+function loadImage(dataUrl: string) {
+  const img = new Image()
+  img.onload = () => {
+    const canvas = canvasRef.value!
+    canvas.width = img.width
+    canvas.height = img.height
+    ctx = canvas.getContext('2d', { willReadFrequently: true })
+    ctx!.drawImage(img, 0, 0)
+    // 截图像素与 CSS 像素的比例（高 DPI 屏幕下 > 1）
+    scaleX = img.width / window.innerWidth
+    scaleY = img.height / window.innerHeight
+    ready.value = true
+  }
+  img.src = dataUrl
+}
+
+onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
-  // 接收主进程传来的桌面截图
-  window.electronAPI.colorTool.onPickerImage((dataUrl) => {
-    const img = new Image()
-    img.onload = () => {
-      const canvas = canvasRef.value!
-      canvas.width = img.width
-      canvas.height = img.height
-      ctx = canvas.getContext('2d', { willReadFrequently: true })
-      ctx!.drawImage(img, 0, 0)
-      // 截图像素与 CSS 像素的比例（高 DPI 屏幕下 > 1）
-      scaleX = img.width / window.innerWidth
-      scaleY = img.height / window.innerHeight
-      ready.value = true
+  // 渲染进程就绪后主动拉取桌面截图（重试若干次，避免早于主进程暂存）
+  for (let i = 0; i < 20; i++) {
+    const dataUrl = await window.electronAPI.colorTool.getPickerImage()
+    if (dataUrl) {
+      loadImage(dataUrl)
+      return
     }
-    img.src = dataUrl
-  })
+    await new Promise(r => setTimeout(r, 50))
+  }
 })
 
 onUnmounted(() => {

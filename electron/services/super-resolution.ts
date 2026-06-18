@@ -1,6 +1,6 @@
 import { IpcMain, BrowserWindow } from 'electron'
 import { spawn, ChildProcess } from 'child_process'
-import { getBinPath, getModelPath } from './bin-path'
+import { getBinPath } from './bin-path'
 import { existsSync } from 'fs'
 import { join } from 'path'
 
@@ -210,7 +210,7 @@ async function processVideo(
 
         // rife-ncnn-vulkan 参数：-m 指定模型目录，-n 不是倍率而是模型名
         // 补帧倍率通过重复调用实现，或用 -x 参数（部分版本支持）
-        await new Promise<void>((resolve, reject) => {
+        await new Promise<void>((resolve, _reject) => {
           const args = [
             '-i', outFramesDir,
             '-o', interpDir,

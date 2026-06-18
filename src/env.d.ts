@@ -1,5 +1,10 @@
 /// <reference types="vite/client" />
 
+declare module 'element-plus/dist/locale/zh-cn.mjs' {
+  const locale: any
+  export default locale
+}
+
 declare module '*.vue' {
   import type { DefineComponent } from 'vue'
   const component: DefineComponent<{}, {}, any>
@@ -54,9 +59,9 @@ interface Window {
     colorTool: {
       extractFromImage: (filePath: string, count?: number) => Promise<{ success: boolean; colors?: string[]; error?: string }>
       openPicker: () => Promise<{ success: boolean; hex?: string; canceled?: boolean; error?: string }>
+      getPickerImage: () => Promise<string | null>
       pickerResult: (hex: string) => void
       pickerCancel: () => void
-      onPickerImage: (callback: (dataUrl: string) => void) => void
     }
     stock: {
       quote: (codes: string[]) => Promise<{ success: boolean; quotes?: Array<{ code: string; name: string; price: number; changePercent: number; changeAmount: number }>; error?: string }>

@@ -1,4 +1,4 @@
-import { IpcMain, dialog, BrowserWindow, desktopCapturer } from 'electron'
+import { IpcMain, dialog, desktopCapturer } from 'electron'
 import { createWorker } from 'tesseract.js'
 
 function isChinese(text: string): boolean {
@@ -53,7 +53,7 @@ export function registerScreenshotHandlers(ipcMain: IpcMain) {
         request.setHeader('User-Agent', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/125.0 Safari/537.36')
         let responseData = ''
 
-        request.on('response', (response) => {
+        request.on('response', (response: any) => {
           response.on('data', (chunk: Buffer) => {
             responseData += chunk.toString()
           })

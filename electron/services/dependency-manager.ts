@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, createWriteStream, unlinkSync } from 'fs'
 import { spawn } from 'child_process'
 import { get } from 'https'
 import { get as httpGet } from 'http'
-import { getBinPath, getModelPath } from './bin-path'
+import { getBinPath } from './bin-path'
 
 export interface DownloadProgress {
   name: string
@@ -74,17 +74,6 @@ function getBinDir(): string {
     mkdirSync(binDir, { recursive: true })
   }
   return binDir
-}
-
-function getModelsDir(): string {
-  const isDev = !app.isPackaged
-  const dir = isDev
-    ? join(app.getAppPath(), 'resources', 'models')
-    : join(process.resourcesPath, 'models')
-  if (!existsSync(dir)) {
-    mkdirSync(dir, { recursive: true })
-  }
-  return dir
 }
 
 export function checkMissingDependencies(): DependencyInfo[] {

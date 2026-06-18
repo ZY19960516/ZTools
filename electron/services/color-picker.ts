@@ -3,6 +3,7 @@ import { join } from 'path'
 
 let pickerWindow: BrowserWindow | null = null
 let pendingResolve: ((value: any) => void) | null = null
+let capturedImage: string | null = null  // 暂存桌面截图，等渲染进程就绪后主动来取
 
 export function registerColorPickerHandlers(ipcMain: IpcMain) {
   // 打开全屏取色：捕获整个桌面，在覆盖窗中让用户点击取色
@@ -27,7 +28,7 @@ export function registerColorPickerHandlers(ipcMain: IpcMain) {
     if (sources.length === 0) {
       return { success: false, error: '无法捕获屏幕' }
     }
-    const screenDataUrl = sources[0].thumbnail.toDataURL()
+    capturedImage = sources[0].thumbnail.toDataURL()
 
     pickerWindow = new BrowserWindow({
       width,
@@ -46,11 +47,6 @@ export function registerColorPickerHandlers(ipcMain: IpcMain) {
       }
     })
 
-    // 窗口加载完成后把桌面截图传给覆盖窗渲染
-    pickerWindow.webContents.once('did-finish-load', () => {
-      pickerWindow?.webContents.send('color:picker-image', screenDataUrl)
-    })
-
     if (process.env.VITE_DEV_SERVER_URL) {
       pickerWindow.loadURL(`${process.env.VITE_DEV_SERVER_URL}#/color-pick-overlay`)
     } else {
@@ -61,6 +57,7 @@ export function registerColorPickerHandlers(ipcMain: IpcMain) {
       pendingResolve = resolve
       pickerWindow!.on('closed', () => {
         pickerWindow = null
+        capturedImage = null
         // 窗口被关闭但没有取色结果 → 视为取消
         if (pendingResolve) {
           pendingResolve({ success: false, canceled: true })
@@ -68,6 +65,11 @@ export function registerColorPickerHandlers(ipcMain: IpcMain) {
         }
       })
     })
+  })
+
+  // 渲染进程就绪后主动拉取桌面截图（避免主进程推送早于监听器注册的竞态）
+  ipcMain.handle('color:get-picker-image', () => {
+    return capturedImage
   })
 
   // 覆盖窗回传选中的颜色

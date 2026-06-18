@@ -173,7 +173,7 @@ async function createMask(width: number, height: number, regions: WatermarkRegio
 
 async function inpaintWithSharp(
   imageBuffer: Buffer,
-  maskBuffer: Buffer,
+  _maskBuffer: Buffer,
   regions: WatermarkRegion[],
   width: number,
   height: number
@@ -206,35 +206,11 @@ async function inpaintWithSharp(
     const relX = region.x - expandedX
     const relY = region.y - expandedY
 
-    // 第一层：强模糊（sigma 较大），生成基础填充色调
-    const heavyBlur = await sharp(expandedRegion)
-      .blur(Math.max(region.width, region.height) * 0.3 + 1)
-      .extract({ left: relX, top: relY, width: region.width, height: region.height })
-      .toBuffer()
-
-    // 第二层：轻模糊，保留更多纹理
+    // 轻模糊，保留更多纹理，作为填充基础
     const lightBlur = await sharp(expandedRegion)
       .blur(Math.min(10, Math.max(region.width, region.height) * 0.1 + 1))
       .extract({ left: relX, top: relY, width: region.width, height: region.height })
       .toBuffer()
-
-    // 混合两层：中心用强模糊，边缘用轻模糊
-    // 创建径向渐变遮罩（中心白 = 强模糊，边缘黑 = 轻模糊）
-    const cx = Math.round(region.width / 2)
-    const cy = Math.round(region.height / 2)
-    const rx = Math.round(region.width * 0.4)
-    const ry = Math.round(region.height * 0.4)
-    const gradientSvg = Buffer.from(
-      `<svg width="${region.width}" height="${region.height}">
-        <defs>
-          <radialGradient id="g" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="white"/>
-            <stop offset="100%" stop-color="black"/>
-          </radialGradient>
-        </defs>
-        <rect width="${region.width}" height="${region.height}" fill="url(#g)"/>
-      </svg>`
-    )
 
     // 用轻模糊作为基础（效果更自然），覆盖到原图
     const patchBuffer = lightBlur

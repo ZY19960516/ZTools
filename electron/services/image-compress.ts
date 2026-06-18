@@ -1,5 +1,5 @@
 import { IpcMain, BrowserWindow } from 'electron'
-import { join, parse, extname } from 'path'
+import { join, parse } from 'path'
 
 export interface CompressOptions {
   quality: number        // 1-100
