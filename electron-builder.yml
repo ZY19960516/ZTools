@@ -25,11 +25,14 @@ extraResources:
 
 win:
   target:
+    - target: portable
+      arch:
+        - x64
     - target: nsis
       arch:
         - x64
   icon: build/icon.png
-  artifactName: ${productName}-${version}-Setup.${ext}
+  artifactName: ${productName}-${version}.${ext}
 
 nsis:
   oneClick: false
