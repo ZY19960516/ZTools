@@ -14,7 +14,7 @@ export default defineConfig({
           build: {
             outDir: 'dist-electron',
             rollupOptions: {
-              external: ['sharp', 'opencv-wasm', 'tesseract.js', 'pdfkit', 'adm-zip']
+              external: ['sharp']
             }
           }
         }

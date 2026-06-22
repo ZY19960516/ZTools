@@ -9,10 +9,14 @@ directories:
 files:
   - dist/**/*
   - dist-electron/**/*
+  - "!node_modules/**/*"
+  - node_modules/sharp/**/*
+  - node_modules/@img/**/*
 
 asar: true
 asarUnpack:
   - node_modules/sharp/**/*
+  - node_modules/@img/**/*
 
 extraResources:
   - from: resources/bin
