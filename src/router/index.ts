@@ -54,6 +54,11 @@ const router = createRouter({
       component: () => import('@/views/ColorTool.vue')
     },
     {
+      path: '/json-tool',
+      name: 'json-tool',
+      component: () => import('@/views/JsonTool.vue')
+    },
+    {
       path: '/stock-watch',
       name: 'stock-watch',
       component: () => import('@/views/StockWatch.vue')

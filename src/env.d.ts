@@ -85,6 +85,7 @@ interface Window {
       showSaveDialog: (options?: any) => Promise<string | null>
       saveDataUrl: (dataUrl: string, filePath: string) => Promise<{ success: boolean; filePath?: string; error?: string }>
       readImageDataUrl: (filePath: string) => Promise<{ success: boolean; dataUrl?: string; error?: string }>
+      getFileSize: (filePath: string) => Promise<number>
     }
   }
 }

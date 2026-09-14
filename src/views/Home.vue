@@ -31,28 +31,28 @@ const router = useRouter()
 
 const tools = [
   {
+    name: 'JSON 工具',
+    description: '格式化、校验、压缩、转义互转，虚拟滚动渲染超大 JSON 不卡死',
+    icon: 'DataLine',
+    color: '#2f9e44',
+    route: '/json-tool',
+    shortcut: ''
+  },
+  {
+    name: '股票自选',
+    description: '自选股实时行情，桌面悬浮窗显示价格和涨跌幅',
+    icon: 'TrendCharts',
+    color: '#fa541c',
+    route: '/stock-watch',
+    shortcut: ''
+  },
+  {
     name: '截图工具',
     description: '快捷键截图，支持标注、文字提取、翻译、固定到桌面',
     icon: 'Camera',
     color: '#409eff',
     route: '/screenshot',
     shortcut: 'Ctrl+Shift+A'
-  },
-  {
-    name: '超分辨率',
-    description: '视频/图片超分辨率放大、补帧，支持多种人工智能模型和编码器',
-    icon: 'PictureFilled',
-    color: '#67c23a',
-    route: '/super-resolution',
-    shortcut: ''
-  },
-  {
-    name: '视频下载',
-    description: '输入网址抓取视频，支持多种网站和清晰度选择',
-    icon: 'Download',
-    color: '#e6a23c',
-    route: '/video-download',
-    shortcut: ''
   },
   {
     name: '图片压缩',
@@ -87,14 +87,6 @@ const tools = [
     shortcut: ''
   },
   {
-    name: '人声分离',
-    description: 'ffmpeg 人声/伴奏分离（karaoke 中置消除），支持音频与视频',
-    icon: 'Headset',
-    color: '#eb2f96',
-    route: '/audio-separation',
-    shortcut: ''
-  },
-  {
     name: '颜色工具',
     description: '拾色器、HEX/RGB/HSL 格式转换、调色板生成',
     icon: 'Brush',
@@ -103,11 +95,27 @@ const tools = [
     shortcut: ''
   },
   {
-    name: '股票自选',
-    description: '自选股实时行情，桌面悬浮窗显示价格和涨跌幅',
-    icon: 'TrendCharts',
-    color: '#fa541c',
-    route: '/stock-watch',
+    name: '超分辨率',
+    description: '视频/图片超分辨率放大、补帧，支持多种人工智能模型和编码器',
+    icon: 'PictureFilled',
+    color: '#67c23a',
+    route: '/super-resolution',
+    shortcut: ''
+  },
+  {
+    name: '人声分离',
+    description: 'ffmpeg 人声/伴奏分离（karaoke 中置消除），支持音频与视频',
+    icon: 'Headset',
+    color: '#eb2f96',
+    route: '/audio-separation',
+    shortcut: ''
+  },
+  {
+    name: '视频下载',
+    description: '输入网址抓取视频，支持多种网站和清晰度选择',
+    icon: 'Download',
+    color: '#e6a23c',
+    route: '/video-download',
     shortcut: ''
   }
 ]

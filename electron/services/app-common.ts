@@ -1,7 +1,16 @@
 import { IpcMain } from 'electron'
-import { writeFileSync, readFileSync } from 'fs'
+import { writeFileSync, readFileSync, statSync } from 'fs'
 
 export function registerAppCommonHandlers(ipcMain: IpcMain) {
+  // 获取文件大小（字节）。通过“选择文件”添加时拿不到 File 对象，只能靠主进程 stat
+  ipcMain.handle('app:get-file-size', (_event, filePath: string) => {
+    try {
+      return statSync(filePath).size
+    } catch {
+      return 0
+    }
+  })
+
   // 将 dataURL（如 data:image/png;base64,xxx）写入指定文件
   ipcMain.handle('app:save-dataurl', (_event, dataUrl: string, filePath: string) => {
     try {

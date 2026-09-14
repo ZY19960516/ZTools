@@ -14,8 +14,17 @@ export function registerImageCompressHandlers(ipcMain: IpcMain) {
     const sender = BrowserWindow.fromWebContents(event.sender)
     if (!sender) return { success: false, error: '窗口已关闭' }
 
-    // 动态导入 sharp
-    const sharp = require('sharp')
+    // 动态导入 sharp：放在 try 内，加载失败时返回明确错误而不是让整个调用 reject（否则前端会一直转圈）
+    let sharp: any
+    try {
+      sharp = require('sharp')
+    } catch (error: any) {
+      return {
+        success: false,
+        error: `图片处理组件（sharp）加载失败：${error.message}。请重新安装或重新打包应用。`
+      }
+    }
+
     const results: Array<{
       input: string
       output: string

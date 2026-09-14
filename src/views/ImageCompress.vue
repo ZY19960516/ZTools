@@ -196,6 +196,11 @@ async function addFiles() {
     for (const path of paths) {
       const name = path.split(/[/\\]/).pop() || path
       files.value.push({ path, name, size: 0, status: 'pending' })
+      // 异步获取原始大小（选择文件方式拿不到 File 对象，需向主进程查询）
+      window.electronAPI.app.getFileSize(path).then((size: number) => {
+        const target = files.value.find(f => f.path === path)
+        if (target) target.size = size
+      })
     }
   }
 }
@@ -230,29 +235,34 @@ async function startCompress() {
   compressionDone.value = false
   processedCount.value = 0
 
-  const filePaths = files.value.map(f => f.path)
-  const result = await window.electronAPI.imageCompress.compress(filePaths, {
-    quality: form.quality,
-    format: form.format || undefined,
-    outputDir: outputMode.value === 'custom' ? form.outputDir : undefined,
-    suffix: form.suffix,
-    stripExif: form.stripExif
-  })
-
-  compressing.value = false
-
-  if (result.success && result.results) {
-    result.results.forEach((r: any, i: number) => {
-      if (i < files.value.length) {
-        files.value[i].status = r.success ? 'done' : 'error'
-        files.value[i].size = r.inputSize || files.value[i].size
-        files.value[i].compressedSize = r.outputSize
-      }
+  try {
+    const filePaths = files.value.map(f => f.path)
+    const result = await window.electronAPI.imageCompress.compress(filePaths, {
+      quality: form.quality,
+      format: form.format || undefined,
+      outputDir: outputMode.value === 'custom' ? form.outputDir : undefined,
+      suffix: form.suffix,
+      stripExif: form.stripExif
     })
-    compressionDone.value = true
-    ElMessage.success('压缩完成！')
-  } else {
-    ElMessage.error(result.error || '压缩失败')
+
+    if (result.success && result.results) {
+      result.results.forEach((r: any, i: number) => {
+        if (i < files.value.length) {
+          files.value[i].status = r.success ? 'done' : 'error'
+          files.value[i].size = r.inputSize || files.value[i].size
+          files.value[i].compressedSize = r.outputSize
+        }
+      })
+      compressionDone.value = true
+      ElMessage.success('压缩完成！')
+    } else {
+      ElMessage.error(result.error || '压缩失败')
+    }
+  } catch (error: any) {
+    ElMessage.error(`压缩失败：${error?.message || error}`)
+  } finally {
+    // 无论成功、失败还是异常，都要结束 loading，避免一直转圈
+    compressing.value = false
   }
 }
 
